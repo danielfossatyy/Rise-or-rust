@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rise or Rust">
+<title>Rise or Rust</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f0f0;
+  --surface: #fafafa;
+  --surface2: #ebebeb;
+  --accent: #111111;
+  --danger: #dd2222;
+  --text: #111111;
+  --muted: #999999;
+  --border: #d0d0d0;
+  --radius: 16px;
+  --green: #336633;
+  --logo-green: #b8c800;
+  --green-bg: #eef5ee;
+  --green-border: #aaccaa;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100vh; max-width:430px; margin:0 auto; overflow-x:hidden; }
+
+.header { padding:48px 18px 12px; background:var(--bg); position:sticky; top:0; z-index:100; border-bottom:1px solid var(--border); }
+.header-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.logo-block { display:flex; flex-direction:column; align-items:flex-start; line-height:1; }
+.logo-rise { font-family:'Black Ops One',sans-serif; font-size:36px; color:#b8c800; letter-spacing:6px; text-shadow:0 0 20px rgba(180,200,0,0.25); line-height:1; }
+.logo-rust-wrap { position:relative; display:inline-block; margin-top:-14px; }
+.logo-rust { font-family:'Black Ops One',sans-serif; font-size:36px; color:#2e2e2e; letter-spacing:6px; line-height:1; filter:url(#rustFilter); }
+.logo-strike { position:absolute; top:50%; left:-2px; right:-2px; height:3px; background:#b8c800; transform:translateY(-50%) rotate(-1.5deg); box-shadow:0 0 6px rgba(180,200,0,0.3); }
+svg.filters { position:absolute; width:0; height:0; overflow:hidden; }
+.logo-tagline { font-size:8px; color:#cccccc; letter-spacing:2.5px; text-transform:uppercase; margin-top:5px; }
+.header-right { text-align:right; }
+.date-badge { background:#fff; border-radius:12px; padding:7px 12px; border:1px solid var(--border); box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.date-day { font-family:'Black Ops One',sans-serif; font-size:24px; color:#111; line-height:1; }
+.date-month { font-size:9px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-top:2px; }
+.by-df { font-size:8px; color:var(--logo-green); letter-spacing:3px; text-transform:uppercase; margin-top:5px; }
+
+.nav { display:flex; background:var(--bg); border-bottom:1px solid var(--border); position:sticky; top:110px; z-index:99; overflow-x:hidden; }
+.nav-btn { flex:1; padding:13px 2px; background:none; border:none; color:var(--muted); font-family:'Syne',sans-serif; font-size:8px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; border-bottom:3px solid transparent; white-space:nowrap; text-align:center; }
+.nav-btn.active { color:var(--logo-green); border-bottom-color:var(--logo-green); border-bottom-width:3px; }
+
+.page { display:none; padding:16px 16px 60px; }
+.page.active { display:block; }
+.section-title { font-family:'Black Ops One',sans-serif; font-size:11px; letter-spacing:2px; color:#777; margin-bottom:8px; margin-top:0; text-transform:uppercase; padding-left:8px; border-left:3px solid var(--logo-green); }
+.section-block { margin-top:20px; }
+
+
+/* AGENDA TASKS */
+.agenda-task-list { padding:0 16px 8px; }
+.agenda-task-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.agenda-task-row:last-child { border-bottom:none; }
+.task-check { width:20px; height:20px; border-radius:5px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; background:var(--surface2); font-size:11px; color:transparent; transition:all 0.15s; }
+.task-check.done { background:var(--green); border-color:var(--green); color:#fff; }
+.task-text { flex:1; font-size:13px; color:var(--text); background:transparent; border:none; outline:none; font-family:'Syne',sans-serif; line-height:1.4; }
+.task-text.done-text { text-decoration:line-through; color:var(--muted); }
+.task-del { font-size:16px; color:var(--muted); cursor:pointer; padding:0 2px; flex-shrink:0; }
+.add-task-row { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--border); }
+.add-task-input { flex:1; background:transparent; border:none; outline:none; font-family:'Syne',sans-serif; font-size:13px; color:var(--text); }
+.add-task-input::placeholder { color:#ccc; }
+.add-task-btn { font-size:18px; color:var(--logo-green); cursor:pointer; font-weight:700; background:none; border:none; }
+.agenda-section-notes { width:100%; background:transparent; border:none; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; line-height:1.6; padding:12px 16px 4px; resize:none; min-height:60px; outline:none; border-bottom:1px solid var(--border); }
+.agenda-section-notes::placeholder { color:#ccc; font-style:italic; }
+
+
+
+/* OBJECTIVES */
+.obj-card { background:var(--surface); border-radius:var(--radius); padding:14px 16px; margin-bottom:8px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.obj-card:active { opacity:0.85; }
+.obj-left { flex:1; min-width:0; }
+.obj-name { font-family:'Black Ops One',sans-serif; font-size:13px; color:var(--text); letter-spacing:1px; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.obj-date { font-size:10px; color:var(--muted); letter-spacing:1px; }
+.obj-right { text-align:right; flex-shrink:0; margin-left:12px; }
+.obj-days { font-family:'Black Ops One',sans-serif; font-size:30px; color:var(--logo-green); line-height:1; }
+.obj-days.past { color:var(--danger); }
+.obj-days-label { font-size:8px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-top:1px; }
+
+
+.add-obj-btn { width:100%; padding:11px; background:transparent; border:1.5px dashed #ccc; border-radius:var(--radius); color:var(--muted); font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; margin-bottom:10px; }
+
+.section-block:first-child { margin-top:0; }
+.card { background:var(--surface); border-radius:var(--radius); padding:16px; margin-bottom:10px; border:1px solid var(--border); box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+
+/* STREAK */
+.streak-row { display:flex; align-items:center; gap:16px; }
+.streak-num { font-family:'Black Ops One',sans-serif; font-size:52px; color:#111; line-height:1; }
+.streak-info { flex:1; }
+.streak-label { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+.streak-best { font-size:10px; color:#ccc; letter-spacing:1px; margin-top:3px; }
+.progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.progress-label { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+.progress-pct { font-family:'Black Ops One',sans-serif; font-size:24px; color:var(--logo-green); }
+.progress-bar { height:4px; background:var(--border); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--logo-green); border-radius:3px; transition:width 0.4s ease; }
+.selected-date-label { font-size:9px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+
+/* TRAINING SUMMARY */
+.training-block { background:var(--surface); border-radius:var(--radius); padding:14px; margin-bottom:10px; border:1px solid var(--border); }
+.training-block.completed { border-color:var(--green-border); background:var(--green-bg); }
+.training-block.vacation { border-color:#aaaacc; background:#f0f0f8; }
+.training-block-tag { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.training-block-title { font-family:'Black Ops One',sans-serif; font-size:14px; color:var(--text); letter-spacing:1px; line-height:1.3; }
+.training-block.completed .training-block-title { color:var(--green); }
+.training-done-detail { font-size:11px; color:var(--green); margin-top:4px; }
+
+/* PENDING */
+.pending-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+.pending-row:last-child { border-bottom:none; }
+.pending-name { font-size:13px; font-weight:600; flex:1; }
+.pending-dot { width:6px; height:6px; border-radius:50%; background:var(--danger); flex-shrink:0; }
+
+
+
+/* MOOD */
+.mood-textarea { width:100%; background:transparent; border:none; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; line-height:1.6; resize:none; min-height:70px; outline:none; }
+.mood-textarea::placeholder { color:#ccc; font-style:italic; }
+.small-btn { padding:9px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--muted); font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+
+/* CALENDAR TOGGLE */
+.cal-toggle-btn { width:100%; display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); cursor:pointer; margin-bottom:10px; transition:all 0.2s; }
+.cal-toggle-btn.open { border-radius:var(--radius) var(--radius) 0 0; border-bottom-color:transparent; margin-bottom:0; background:#eee; }
+.cal-toggle-label { font-family:'Black Ops One',sans-serif; font-size:12px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.cal-toggle-date { font-size:11px; color:#111; font-weight:700; }
+.cal-toggle-arrow { font-size:14px; color:var(--muted); transition:transform 0.2s; }
+.cal-toggle-btn.open .cal-toggle-arrow { transform:rotate(180deg); }
+.cal-dropdown { background:var(--surface); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--radius) var(--radius); padding:14px; margin-bottom:14px; display:none; }
+.cal-dropdown.open { display:block; }
+.cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.cal-title { font-family:'Black Ops One',sans-serif; font-size:12px; letter-spacing:2px; color:var(--muted); }
+.cal-nav-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--muted); padding:3px 10px; font-size:14px; cursor:pointer; }
+.cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-day-label { text-align:center; font-size:8px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; padding-bottom:5px; font-weight:700; }
+.cal-day { aspect-ratio:1; border-radius:8px; background:var(--surface2); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s; position:relative; overflow:hidden; }
+.cal-day.empty { background:transparent; border-color:transparent; cursor:default; }
+.cal-day.selected { border-color:var(--logo-green); box-shadow:0 0 8px rgba(184,200,0,0.15); background:#f8fce0; }
+.cal-day.today { border-color:#999; }
+.cal-day.vacation-day { background:#eeeefc; border-color:#9999cc; }
+.cal-day-num { font-family:'Black Ops One',sans-serif; font-size:13px; color:var(--text); line-height:1; }
+.cal-day.selected .cal-day-num { color:var(--logo-green); }
+.cal-day.future .cal-day-num { color:var(--muted); }
+.cal-day-pct { font-size:7px; color:var(--muted); margin-top:1px; }
+.cal-day.has-data .cal-day-pct { color:#555; }
+.cal-day-bar { position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--logo-green); transform-origin:left; transform:scaleX(0); }
+.cal-day.has-data .cal-day-bar { transform:scaleX(1); }
+
+/* HABITS */
+.habits-grid { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+.habit-card { background:var(--surface); border-radius:var(--radius); padding:13px 14px; display:flex; align-items:center; gap:11px; border:1.5px solid var(--border); cursor:pointer; transition:all 0.2s; user-select:none; position:relative; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.habit-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--muted); }
+.habit-card.done { border-color:var(--green-border); background:var(--green-bg); }
+.habit-card.done::before { background:var(--green); width:4px; }
+.habit-card.failed { border-color:#ddaaaa; background:#fff0f0; }
+.habit-card.failed::before { background:var(--danger); }
+.habit-check { width:26px; height:26px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; background:var(--surface2); color:var(--muted); }
+.habit-card.done .habit-check { background:var(--green); border-color:var(--green); color:#fff; font-size:14px; font-weight:900; }
+.habit-card.failed .habit-check { background:var(--danger); border-color:var(--danger); color:#fff; }
+.habit-info { flex:1; min-width:0; }
+.habit-name { font-size:13px; font-weight:700; color:var(--text); }
+.habit-card.done .habit-name { color:var(--green); }
+.habit-card.failed .habit-name { color:#cc0000; }
+.habit-status { font-size:9px; color:var(--muted); margin-top:1px; letter-spacing:1px; text-transform:uppercase; }
+.habit-detail { font-size:10px; color:var(--green); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.habit-meta { display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex-shrink:0; }
+.habit-freq { font-size:8px; color:#ccc; letter-spacing:1px; text-transform:uppercase; }
+.habit-streak-dot { width:5px; height:5px; border-radius:50%; background:var(--border); }
+
+.habit-streak-count { font-size:9px; color:var(--logo-green); font-weight:700; letter-spacing:1px; margin-top:1px; }
+
+.habit-streak-dot.key { background:#111; opacity:0.4; }
+
+.vacation-banner { background:#eeeefc; border:1px solid #9999cc; border-radius:var(--radius); padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+.vacation-text { font-size:11px; color:#5555aa; letter-spacing:1px; text-transform:uppercase; font-weight:700; }
+.vacation-remove { font-size:10px; color:#9999cc; cursor:pointer; letter-spacing:1px; text-transform:uppercase; font-weight:700; }
+.add-habit-btn { width:100%; padding:13px; background:transparent; border:1.5px dashed #ccc; border-radius:var(--radius); color:var(--muted); font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+
+/* STATS */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-card { background:var(--surface); border-radius:var(--radius); padding:14px; border:1px solid var(--border); }
+.stat-card-val { font-family:'Black Ops One',sans-serif; font-size:28px; color:#111; line-height:1; }
+.stat-card-label { font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+.stat-bar-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
+.stat-bar-row:last-child { border-bottom:none; }
+.stat-bar-label { font-size:12px; font-weight:600; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stat-bar-track { flex:2; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.stat-bar-fill { height:100%; background:var(--logo-green); border-radius:3px; }
+.stat-bar-pct { font-size:11px; color:var(--muted); font-weight:700; min-width:30px; text-align:right; }
+
+/* HISTORY */
+.history-entry { background:var(--surface); border-radius:var(--radius); padding:14px; margin-bottom:8px; border:1px solid var(--border); }
+.history-entry-date { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+.history-entry-items { display:flex; flex-direction:column; gap:4px; }
+.history-item { display:flex; align-items:center; gap:8px; font-size:12px; }
+.history-item-dot { width:6px; height:6px; border-radius:50%; background:var(--green); flex-shrink:0; }
+.history-item-dot.fail { background:var(--danger); }
+
+/* TRAINING PAGE */
+.training-day-card { background:var(--surface); border-radius:var(--radius); padding:16px; margin-bottom:10px; border:1px solid var(--border); }
+.training-day-card.today-card { border-color:#111; border-width:2px; border-left:4px solid #111; }
+.training-day-name { font-family:'Black Ops One',sans-serif; font-size:14px; letter-spacing:2px; color:#111; margin-bottom:10px; }
+.training-session { margin-bottom:10px; }
+.training-session-label { font-size:9px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; font-weight:700; margin-bottom:6px; }
+.training-session-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.training-session-current { font-size:13px; color:var(--text); margin-bottom:0; line-height:1.4; flex:1; }
+.training-edit-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--muted); padding:5px 12px; font-size:9px; font-family:'Syne',sans-serif; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; flex-shrink:0; }
+.hevy-note { font-size:10px; color:#ccc; letter-spacing:1px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.hevy-note span { color:#888; font-weight:700; }
+.training-notes { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font-family:'Syne',sans-serif; font-size:12px; resize:none; min-height:60px; outline:none; margin-top:10px; }
+.training-notes::placeholder { color:var(--muted); }
+
+/* AGENDA DESPLEGABLE */
+.agenda-section { margin-bottom:10px; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--surface); }
+.agenda-section-header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:background 0.15s; }
+.agenda-section-header:active { background:var(--surface2); }
+.agenda-section-title { font-family:'Black Ops One',sans-serif; font-size:15px; letter-spacing:3px; color:#111; }
+.agenda-section-arrow { font-size:14px; color:var(--muted); transition:transform 0.2s; }
+.agenda-section.open .agenda-section-arrow { transform:rotate(180deg); }
+.agenda-section-preview { font-size:11px; color:var(--muted); max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.agenda-section-body { display:none; border-top:1px solid var(--border); }
+.agenda-section.open .agenda-section-body { display:block; }
+.agenda-textarea { width:100%; background:transparent; border:none; color:var(--text); font-family:'Syne',sans-serif; font-size:15px; line-height:1.7; padding:18px 16px; resize:none; min-height:140px; outline:none; }
+.agenda-textarea::placeholder { color:#ccc; font-style:italic; }
+.save-btn { width:100%; padding:13px; background:#111; border:none; border-radius:var(--radius); color:#fff; font-family:'Black Ops One',sans-serif; font-size:15px; letter-spacing:3px; cursor:pointer; margin-top:6px; }
+
+/* PESO */
+.weight-input-section { background:var(--surface); border-radius:var(--radius); padding:16px; margin-bottom:12px; border:1px solid var(--border); }
+.weight-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.weight-input { flex:1; background:var(--surface2); border:1.5px solid var(--border); border-radius:12px; padding:11px 14px; color:var(--text); font-family:'Black Ops One',sans-serif; font-size:28px; text-align:center; outline:none; }
+.weight-input:focus { border-color:#111; }
+.weight-unit { font-family:'Black Ops One',sans-serif; font-size:20px; color:var(--muted); }
+.weight-goal-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.weight-goal-label { font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-weight:700; white-space:nowrap; }
+.weight-goal-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:8px 12px; color:var(--text); font-family:'Black Ops One',sans-serif; font-size:18px; text-align:center; outline:none; }
+.add-weight-btn { width:100%; padding:12px; background:#111; border:none; border-radius:12px; color:#fff; font-family:'Black Ops One',sans-serif; font-size:15px; letter-spacing:3px; cursor:pointer; }
+.weight-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+.weight-stat { background:var(--surface); border-radius:12px; padding:12px; text-align:center; border:1px solid var(--border); }
+.weight-stat-val { font-family:'Black Ops One',sans-serif; font-size:20px; color:#111; line-height:1; }
+.weight-stat-val.negative { color:#228822; }
+.weight-stat-val.positive { color:var(--danger); }
+.weight-stat-label { font-size:9px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:3px; }
+.chart-section { background:var(--surface); border-radius:var(--radius); padding:16px; margin-bottom:12px; border:1px solid var(--border); }
+.chart-container { position:relative; height:160px; margin-top:12px; }
+canvas { width:100% !important; }
+.weight-history { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; }
+.weight-history-title { padding:11px 14px; font-family:'Black Ops One',sans-serif; font-size:12px; letter-spacing:2px; color:var(--muted); border-bottom:1px solid var(--border); }
+.weight-entry { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:1px solid var(--border); }
+.weight-entry:last-child { border-bottom:none; }
+.weight-entry-date { font-size:11px; color:var(--muted); }
+.weight-entry-val { font-family:'Black Ops One',sans-serif; font-size:18px; color:var(--text); }
+.weight-entry-diff { font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; }
+.diff-down { background:#e0f0e0; color:#228822; }
+.diff-up { background:#f5e0e0; color:var(--danger); }
+.diff-same { background:var(--surface2); color:var(--muted); }
+
+/* TOAST */
+.toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(100px); background:#111; color:#fff; padding:10px 20px; border-radius:50px; font-family:'Black Ops One',sans-serif; font-size:13px; letter-spacing:2px; z-index:1000; transition:transform 0.3s ease; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* MODALS */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:flex-end; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--surface); border-radius:22px 22px 0 0; padding:20px 16px 36px; width:100%; border-top:1px solid var(--border); max-height:88vh; overflow-y:auto; }
+.modal-title { font-family:'Black Ops One',sans-serif; font-size:18px; letter-spacing:2px; margin-bottom:4px; }
+.modal-subtitle { font-size:10px; color:var(--muted); margin-bottom:14px; letter-spacing:1px; text-transform:uppercase; }
+.modal-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.modal-btn { padding:14px; border-radius:13px; border:none; font-family:'Black Ops One',sans-serif; font-size:15px; letter-spacing:2px; cursor:pointer; }
+.btn-done { background:#111; color:#fff; }
+.btn-fail { background:var(--danger); color:#fff; }
+.btn-clear { background:var(--surface2); color:var(--muted); }
+.modal-cancel { width:100%; padding:12px; background:var(--surface2); border:none; border-radius:13px; color:var(--muted); font-family:'Syne',sans-serif; font-size:13px; cursor:pointer; }
+.modal-3btns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+
+.input-field { width:100%; background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; color:var(--text); font-family:'Syne',sans-serif; font-size:14px; outline:none; margin-bottom:10px; }
+.input-field:focus { border-color:#111; }
+.freq-options { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; }
+.freq-btn { padding:10px 4px; background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; color:var(--muted); font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; text-align:center; }
+.freq-btn.selected { border-color:#111; color:#111; background:#e8e8e8; }
+
+.training-options { display:flex; flex-direction:column; gap:7px; margin-bottom:12px; }
+.training-option { padding:12px 14px; background:var(--surface2); border:1.5px solid var(--border); border-radius:12px; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.15s; display:flex; justify-content:space-between; align-items:center; }
+.training-option.selected { border-color:#111; color:#111; background:#e0e0e0; }
+.training-option.fail-opt { color:var(--danger); border-color:#ddaaaa; background:#fff0f0; }
+.training-option-del { font-size:16px; color:var(--muted); padding:0 4px; }
+.add-option-row { display:flex; gap:8px; margin-bottom:10px; }
+.add-option-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; outline:none; }
+.add-option-input:focus { border-color:#111; }
+.add-option-btn { padding:10px 14px; background:#111; border:none; border-radius:10px; color:#fff; font-family:'Black Ops One',sans-serif; font-size:13px; cursor:pointer; }
+
+.streak-config-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+.streak-config-item:last-child { border-bottom:none; }
+.streak-config-name { font-size:13px; font-weight:600; }
+.toggle { width:40px; height:22px; background:var(--surface2); border-radius:11px; position:relative; cursor:pointer; border:1px solid var(--border); transition:all 0.2s; flex-shrink:0; }
+.toggle.on { background:#111; border-color:#111; }
+.toggle::after { content:''; position:absolute; width:16px; height:16px; background:#aaa; border-radius:50%; top:2px; left:2px; transition:all 0.2s; }
+.toggle.on::after { left:20px; background:#fff; }
+</style>
+</head>
+<body>
+
+<svg class="filters" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="rustFilter" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="8" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-block">
+      <div class="logo-rise">RISE</div>
+      <div class="logo-rust-wrap"><div class="logo-rust">RUST</div><div class="logo-strike"></div></div>
+      <div class="logo-tagline">El movimiento. El metodo. El cambio.</div>
+    </div>
+    <div class="header-right">
+      <div class="date-badge"><div class="date-day" id="dateDay">--</div><div class="date-month" id="dateMonth">---</div></div>
+      <div class="by-df">BY DF</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('resumen',this)">HOY</button>
+  <button class="nav-btn" onclick="showPage('habitos',this)">HABITS</button>
+  <button class="nav-btn" onclick="showPage('entreno',this)">ENTRENO</button>
+  <button class="nav-btn" onclick="showPage('agenda',this)">AGENDA</button>
+  <button class="nav-btn" onclick="showPage('peso',this)">PESO</button>
+  <button class="nav-btn" onclick="showPage('stats',this)">STATS</button>
+</div>
+
+<!-- RESUMEN -->
+<div class="page active" id="page-resumen">
+  <div class="card">
+    <div class="streak-row">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-info">
+        <div class="streak-label">dias de racha</div>
+        <div class="streak-best" id="streakBest">Mejor racha: 0 dias</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">HOY</div>
+        <div class="progress-pct" id="summaryPct">0%</div>
+      </div>
+    </div>
+    <div style="margin-top:12px"><div class="progress-bar"><div class="progress-fill" id="summaryFill" style="width:0%"></div></div></div>
+  </div>
+
+  <div id="weekSummary" class="card" style="padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"></div>
+  <div id="dailyPhrase" style="font-size:12px;color:var(--muted);font-style:italic;text-align:center;padding:4px 0 14px;letter-spacing:0.5px;line-height:1.5"></div>
+  <div id="objectivesContainer"></div>
+  <div id="weightInSummary" class="card" style="display:none;margin-bottom:10px;padding:12px 16px"></div>
+  <div class="section-block">
+    <div class="section-title">Entreno de hoy</div>
+    <div id="summaryTraining"></div>
+  </div>
+  <div class="section-block">
+    <div class="section-title">Pendiente</div>
+    <div class="card" id="summaryPending"></div>
+  </div>
+  <div class="section-block">
+    <div class="section-title">Como va el dia</div>
+  <div class="card">
+    <textarea class="mood-textarea" id="moodText" placeholder="Como te sientes hoy, motivacion, lo que sea..."></textarea>
+    <button class="small-btn" style="margin-top:8px" onclick="saveMood()">GUARDAR NOTA</button>
+  </div>
+  </div>
+</div>
+
+<!-- HABITOS -->
+<div class="page" id="page-habitos">
+  <div id="calToggleHabitos">
+    <button class="cal-toggle-btn" id="calBtnHabitos" onclick="toggleCal('habitos')">
+      <span class="cal-toggle-label">Seleccionar dia</span>
+      <span class="cal-toggle-date" id="calDateHabitos">Hoy</span>
+      <span class="cal-toggle-arrow">&#8964;</span>
+    </button>
+    <div class="cal-dropdown" id="calDropHabitos">
+      <div class="cal-header">
+        <div class="cal-title" id="calMonthLabel">ABR 2026</div>
+        <div style="display:flex;gap:6px">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="progress-header">
+      <span class="progress-label">Completado</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="selected-date-label" id="selectedDateLabel"></div>
+  </div>
+  <div class="section-block">
+  <div id="vacationBanner"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="section-title">Habitos</div>
+    <div style="display:flex;gap:6px">
+      <button class="small-btn" id="vacationBtn" onclick="toggleVacation()" style="font-size:9px;padding:6px 10px">VACACIONES</button>
+      <button class="small-btn" onclick="openStreakConfig()" style="font-size:9px;padding:6px 10px">RACHA</button>
+    </div>
+  </div>
+  <div id="habitDayNote" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;border-left:3px solid var(--logo-green)"><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Nota del dia</div><div class="habit-note-text" style="font-size:13px;color:var(--text);line-height:1.5"></div></div>
+  <div class="habits-grid" id="habitsGrid"></div>
+  <button class="add-habit-btn" onclick="openAddHabit()">+ AÑADIR HABITO</button>
+  <div id="archivedSection" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="section-title" style="margin-top:0;margin-bottom:0">Archivados</div>
+      <button class="small-btn" onclick="toggleArchivedView()" id="archivedToggleBtn" style="font-size:9px;padding:5px 10px">VER</button>
+    </div>
+    <div id="archivedList" style="display:none"></div>
+  </div>
+  </div>
+</div>
+
+<!-- ENTRENO -->
+<div class="page" id="page-entreno">
+  <div class="section-title" id="trainingDayLabel">SEMANA</div>
+  <div id="trainingCards"></div>
+</div>
+
+<!-- AGENDA -->
+<div class="page" id="page-agenda">
+  <div id="calToggleAgenda">
+    <button class="cal-toggle-btn" id="calBtnAgenda" onclick="toggleCal('agenda')">
+      <span class="cal-toggle-label">Seleccionar dia</span>
+      <span class="cal-toggle-date" id="calDateAgenda">Hoy</span>
+      <span class="cal-toggle-arrow">&#8964;</span>
+    </button>
+    <div class="cal-dropdown" id="calDropAgenda">
+      <div class="cal-header">
+        <div class="cal-title" id="calMonthLabelAgenda">ABR 2026</div>
+        <div style="display:flex;gap:6px">
+          <button class="cal-nav-btn" onclick="changeMonthAgenda(-1)">&#8249;</button>
+          <button class="cal-nav-btn" onclick="changeMonthAgenda(1)">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-days" id="calDaysAgenda"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="section-title" id="agendaDateLabel" style="margin-top:0;margin-bottom:0">HOY</div>
+    <div style="display:flex;gap:6px">
+      <button class="small-btn" id="weekViewBtn" onclick="toggleWeekView()" style="font-size:9px;padding:6px 10px">SEMANA</button>
+      <button class="small-btn" onclick="toggleAgendaSearch()" style="font-size:9px;padding:6px 10px">BUSCAR</button>
+    </div>
+  </div>
+  <div id="agendaSearchBar" style="display:none;margin-bottom:10px">
+    <input class="input-field" id="agendaSearchInput" placeholder="Buscar en agenda..." oninput="renderAgendaSearch(this.value)" style="margin-bottom:0">
+    <div id="agendaSearchResults" style="background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);max-height:300px;overflow-y:auto"></div>
+  </div>
+  <div id="agendaWeekEl" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden"></div>
+  <div id="agendaDayEl">
+
+  <div class="agenda-section open" id="agendaManana">
+    <div class="agenda-section-header" onclick="toggleAgendaSection('agendaManana')">
+      <span class="agenda-section-title">MANANA</span>
+      <span class="agenda-section-preview" id="previewManana"></span>
+      <span class="agenda-section-arrow">&#8964;</span>
+    </div>
+    <div class="agenda-section-body">
+      <textarea class="agenda-section-notes" id="agendaMañana" placeholder="Notas..." oninput="updatePreview('agendaMañana','previewManana');autoResize(this)"></textarea>
+      <div class="agenda-task-list" id="tasksManana"></div>
+      <div class="add-task-row">
+        <input class="add-task-input" id="newTaskManana" placeholder="Añadir tarea..." onkeydown="if(event.key==='Enter')addTask('manana',this)">
+        <button class="add-task-btn" onclick="addTask('manana',document.getElementById('newTaskManana'))">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="agenda-section" id="agendaTardeSection">
+    <div class="agenda-section-header" onclick="toggleAgendaSection('agendaTardeSection')">
+      <span class="agenda-section-title">TARDE</span>
+      <span class="agenda-section-preview" id="previewTarde"></span>
+      <span class="agenda-section-arrow">&#8964;</span>
+    </div>
+    <div class="agenda-section-body">
+      <textarea class="agenda-section-notes" id="agendaTarde" placeholder="Notas..." oninput="updatePreview('agendaTarde','previewTarde');autoResize(this)"></textarea>
+      <div class="agenda-task-list" id="tasksTarde"></div>
+      <div class="add-task-row">
+        <input class="add-task-input" id="newTaskTarde" placeholder="Añadir tarea..." onkeydown="if(event.key==='Enter')addTask('tarde',this)">
+        <button class="add-task-btn" onclick="addTask('tarde',document.getElementById('newTaskTarde'))">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="agenda-section" id="agendaNocheSection">
+    <div class="agenda-section-header" onclick="toggleAgendaSection('agendaNocheSection')">
+      <span class="agenda-section-title">NOCHE</span>
+      <span class="agenda-section-preview" id="previewNoche"></span>
+      <span class="agenda-section-arrow">&#8964;</span>
+    </div>
+    <div class="agenda-section-body">
+      <textarea class="agenda-section-notes" id="agendaNoche" placeholder="Notas..." oninput="updatePreview('agendaNoche','previewNoche');autoResize(this)"></textarea>
+      <div class="agenda-task-list" id="tasksNoche"></div>
+      <div class="add-task-row">
+        <input class="add-task-input" id="newTaskNoche" placeholder="Añadir tarea..." onkeydown="if(event.key==='Enter')addTask('noche',this)">
+        <button class="add-task-btn" onclick="addTask('noche',document.getElementById('newTaskNoche'))">+</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  <button class="save-btn" onclick="saveAgenda()">GUARDAR DIA</button>
+</div>
+
+<!-- PESO -->
+<div class="page" id="page-peso">
+  <div id="calTogglePeso">
+    <button class="cal-toggle-btn" id="calBtnPeso" onclick="toggleCal('peso')">
+      <span class="cal-toggle-label">Ver historial</span>
+      <span class="cal-toggle-date" id="calDatePeso"></span>
+      <span class="cal-toggle-arrow">&#8964;</span>
+    </button>
+    <div class="cal-dropdown" id="calDropPeso">
+      <div class="cal-header">
+        <div class="cal-title" id="calMonthLabelPeso">ABR 2026</div>
+        <div style="display:flex;gap:6px">
+          <button class="cal-nav-btn" onclick="changeMonthPeso(-1)">&#8249;</button>
+          <button class="cal-nav-btn" onclick="changeMonthPeso(1)">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-days" id="calDaysPeso"></div>
+    </div>
+  </div>
+  <div class="weight-input-section">
+    <div class="section-title">Registrar peso</div>
+    <div class="weight-row">
+      <input type="number" class="weight-input" id="weightInput" placeholder="100" step="0.1" min="40" max="200">
+      <span class="weight-unit">KG</span>
+    </div>
+    <div class="weight-goal-row">
+      <span class="weight-goal-label">Objetivo</span>
+      <input type="number" class="weight-goal-input" id="weightGoalInput" placeholder="85" step="0.5" min="40" max="200">
+      <span class="weight-unit" style="font-size:14px">KG</span>
+    </div>
+    <button class="add-weight-btn" onclick="addWeight()">REGISTRAR</button>
+  </div>
+  <div class="weight-stats">
+    <div class="weight-stat"><div class="weight-stat-val" id="statActual">—</div><div class="weight-stat-label">Actual</div></div>
+    <div class="weight-stat"><div class="weight-stat-val" id="statObjetivo">—</div><div class="weight-stat-label">Objetivo</div></div>
+    <div class="weight-stat"><div class="weight-stat-val" id="statDiff">—</div><div class="weight-stat-label">Restante</div></div>
+  </div>
+  <div class="chart-section">
+    <div class="progress-label">EVOLUCION</div>
+    <div class="chart-container"><canvas id="weightChart"></canvas></div>
+  </div>
+  <div class="weight-history" id="weightHistory">
+    <div class="weight-history-title">HISTORIAL</div>
+    <div style="text-align:center;padding:30px;color:var(--muted);font-size:12px">Registra tu primer peso</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="page-stats">
+  <div class="section-title">Resumen global</div>
+  <div class="stats-grid" id="statsGlobal"></div>
+  <div class="section-block"><div class="section-title">Mejor y peor dia</div><div class="card" id="statsBestDay"></div></div>
+  <div class="section-block"><div class="section-title">Completado por semana</div><div class="card" id="statsWeekly"></div></div>
+  <div class="section-block"><div class="section-title">Racha historica</div><div class="card" id="streakHistory"></div></div>
+  <div class="section-block"><div class="section-title">Habitos por tasa de exito</div><div class="card" id="statsHabits"></div></div>
+  <div class="section-block"><div class="section-title">Gym — tipos de entreno</div><div class="card" id="statsGym"></div></div>
+  <div class="section-block"><div class="section-title">Cardio — actividades</div><div class="card" id="statsCardio"></div></div>
+  <div class="section-block"><div class="section-title">Historial de entrenos</div><div id="trainingHistory"></div></div>
+  <div class="section-block"><div class="section-title">Notas del diario</div><div id="moodHistory"></div></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modalHabitName">Habito</div>
+    <div class="modal-subtitle">Como fue hoy?</div>
+    <div id="habitActionBtns" class="modal-3btns">
+      <button class="modal-btn btn-done" onclick="setHabit('done',null)">HECHO</button>
+      <button class="modal-btn btn-fail" onclick="setHabit('failed',null)">FALLE</button>
+      <button class="modal-btn btn-clear" onclick="setHabit(null,null)">BORRAR</button>
+    </div>
+    <div id="habitEditOnlyBtns" style="display:none;gap:8px;margin-bottom:10px">
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:1px">Este habito no aplica hoy</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <button class="modal-cancel" style="flex:1" onclick="closeModal('modal')">Cancelar</button>
+      <button class="modal-cancel" style="flex:1;color:var(--logo-green);border-color:var(--logo-green)" onclick="openEditHabit()">Editar</button>
+      <button class="modal-cancel" style="flex:1;color:#888" onclick="archiveCurrentHabit()">Archivar</button>
+      <button class="modal-cancel" style="flex:1;color:#dd2222;border-color:#ddaaaa" onclick="deleteCurrentHabit()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cardioModal">
+  <div class="modal">
+    <div class="modal-title">CARDIO</div>
+    <div class="modal-subtitle">Que hiciste hoy?</div>
+    <div class="add-option-row">
+      <input class="add-option-input" id="newCardioOption" placeholder="Añadir opcion nueva...">
+      <button class="add-option-btn" onclick="addCustomOption('cardio')">+</button>
+    </div>
+    <div class="training-options" id="cardioOptions"></div>
+    <div class="modal-3btns" style="margin-top:8px">
+      <button class="modal-btn btn-fail" onclick="setHabit('failed',null);closeModal('cardioModal')">FALLE</button>
+      <button class="modal-btn btn-clear" onclick="setHabit(null,null);closeModal('cardioModal')">BORRAR</button>
+      <button class="modal-btn" style="background:var(--surface2);color:var(--muted)" onclick="closeModal('cardioModal')">CANCEL</button>
+    </div>
+    <button class="modal-cancel" style="margin-top:4px;color:var(--logo-green);border-color:var(--logo-green)" onclick="closeModal('cardioModal');openEditHabit()">Editar habito</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="gymModal">
+  <div class="modal">
+    <div class="modal-title">GYM</div>
+    <div class="modal-subtitle">Que entrenaste hoy?</div>
+    <div class="add-option-row">
+      <input class="add-option-input" id="newGymOption" placeholder="Añadir opcion nueva...">
+      <button class="add-option-btn" onclick="addCustomOption('gym')">+</button>
+    </div>
+    <div class="training-options" id="gymOptions"></div>
+    <div class="modal-3btns" style="margin-top:8px">
+      <button class="modal-btn btn-fail" onclick="setHabit('failed',null);closeModal('gymModal')">FALLE</button>
+      <button class="modal-btn btn-clear" onclick="setHabit(null,null);closeModal('gymModal')">BORRAR</button>
+      <button class="modal-btn" style="background:var(--surface2);color:var(--muted)" onclick="closeModal('gymModal')">CANCEL</button>
+    </div>
+    <button class="modal-cancel" style="margin-top:4px;color:var(--logo-green);border-color:var(--logo-green)" onclick="closeModal('gymModal');openEditHabit()">Editar habito</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editTrainingModal">
+  <div class="modal">
+    <div class="modal-title" id="editTrainingTitle">EDITAR</div>
+    <div class="modal-subtitle" id="editTrainingSubtitle">SESION</div>
+    <div class="add-option-row">
+      <input class="add-option-input" id="newEditOption" placeholder="Añadir opcion nueva...">
+      <button class="add-option-btn" onclick="addCustomOptionEdit()">+</button>
+    </div>
+    <div class="training-options" id="editTrainingOptions"></div>
+    <button class="modal-cancel" onclick="closeModal('editTrainingModal')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addHabitModal">
+  <div class="modal">
+    <div class="modal-title">NUEVO HABITO</div>
+    <div class="modal-subtitle">Configura tu habito</div>
+    <input class="input-field" id="newHabitName" placeholder="Nombre del habito..." maxlength="30">
+    <input class="input-field" id="newHabitIcon" placeholder="Emoji (ej: 💪)" maxlength="4">
+    <div class="modal-subtitle" style="margin-bottom:8px">Cuando se repite?</div>
+    <div class="freq-options">
+      <div class="freq-btn selected" id="freq-daily" onclick="selectFreq('daily')">Todos los dias</div>
+      <div class="freq-btn" id="freq-weekdays" onclick="selectFreq('weekdays')">Entre semana</div>
+      <div class="freq-btn" id="freq-weekend" onclick="selectFreq('weekend')">Fin de semana</div>
+      <div class="freq-btn" id="freq-custom" onclick="selectFreq('custom')">Personalizado</div>
+    </div>
+    <div id="newCustomDaysRow" style="display:none;margin-bottom:12px">
+      <div class="modal-subtitle" style="margin-bottom:8px">Que dias?</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+        <div class="freq-btn" id="nday-1" onclick="toggleNewDay(1)">L</div>
+        <div class="freq-btn" id="nday-2" onclick="toggleNewDay(2)">M</div>
+        <div class="freq-btn" id="nday-3" onclick="toggleNewDay(3)">X</div>
+        <div class="freq-btn" id="nday-4" onclick="toggleNewDay(4)">J</div>
+        <div class="freq-btn" id="nday-5" onclick="toggleNewDay(5)">V</div>
+        <div class="freq-btn" id="nday-6" onclick="toggleNewDay(6)">S</div>
+        <div class="freq-btn" id="nday-0" onclick="toggleNewDay(0)">D</div>
+      </div>
+    </div>
+    <div class="modal-subtitle" style="margin-bottom:8px">Tipo de habito</div>
+    <div class="freq-options" style="margin-bottom:14px">
+      <div class="freq-btn selected" id="htype-standard" onclick="selectHabitType('standard')">Normal</div>
+      <div class="freq-btn" id="htype-cardio" onclick="selectHabitType('cardio')">Cardio</div>
+      <div class="freq-btn" id="htype-gym" onclick="selectHabitType('gym')">Gym</div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn btn-done" onclick="saveNewHabit()">GUARDAR</button>
+      <button class="modal-btn btn-clear" onclick="closeModal('addHabitModal')">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="streakConfigModal">
+  <div class="modal">
+    <div class="modal-title">CONFIG RACHA</div>
+    <div class="modal-subtitle">Que habitos determinan tu racha?</div>
+    <div id="streakConfigList"></div>
+    <button class="save-btn" style="margin-top:14px" onclick="saveStreakConfig()">GUARDAR</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="editHabitModal">
+  <div class="modal">
+    <div class="modal-title">EDITAR HABITO</div>
+    <div class="modal-subtitle">Modifica tu habito</div>
+    <input class="input-field" id="editHabitName" placeholder="Nombre del habito..." maxlength="30">
+    <input class="input-field" id="editHabitIcon" placeholder="Emoji (ej: 💪)" maxlength="4">
+    <div class="modal-subtitle" style="margin-bottom:8px">Cuando se repite?</div>
+    <div class="freq-options">
+      <div class="freq-btn" id="efreq-daily" onclick="selectEditFreq('daily')">Todos los dias</div>
+      <div class="freq-btn" id="efreq-weekdays" onclick="selectEditFreq('weekdays')">Entre semana</div>
+      <div class="freq-btn" id="efreq-weekend" onclick="selectEditFreq('weekend')">Fin de semana</div>
+      <div class="freq-btn" id="efreq-custom" onclick="selectEditFreq('custom')">Personalizado</div>
+    </div>
+    <div id="customDaysRow" style="display:none;margin-bottom:12px">
+      <div class="modal-subtitle" style="margin-bottom:8px">Que dias?</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+        <div class="freq-btn" id="eday-1" onclick="toggleEditDay(1)">L</div>
+        <div class="freq-btn" id="eday-2" onclick="toggleEditDay(2)">M</div>
+        <div class="freq-btn" id="eday-3" onclick="toggleEditDay(3)">X</div>
+        <div class="freq-btn" id="eday-4" onclick="toggleEditDay(4)">J</div>
+        <div class="freq-btn" id="eday-5" onclick="toggleEditDay(5)">V</div>
+        <div class="freq-btn" id="eday-6" onclick="toggleEditDay(6)">S</div>
+        <div class="freq-btn" id="eday-0" onclick="toggleEditDay(0)">D</div>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn btn-done" onclick="saveHabitEdit()">GUARDAR</button>
+      <button class="modal-btn btn-clear" onclick="closeModal('editHabitModal')">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="objModal">
+  <div class="modal">
+    <div class="modal-title" id="objModalTitle">NUEVO OBJETIVO</div>
+    <div class="modal-subtitle">Define tu objetivo con fecha limite</div>
+    <input class="input-field" id="objName" placeholder="Nombre del objetivo..." maxlength="40">
+    <div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:700">Fecha objetivo</div>
+    <input type="date" class="input-field" id="objDate" style="font-family:'Syne',sans-serif">
+    <input class="input-field" id="objEmoji" placeholder="Emoji (ej: 🏋️)" maxlength="4" style="margin-top:4px">
+    <div class="modal-btns" style="margin-top:4px">
+      <button class="modal-btn btn-done" onclick="saveObjective()">GUARDAR</button>
+      <button class="modal-btn btn-clear" onclick="closeModal('objModal')">CANCELAR</button>
+    </div>
+    <button id="objDeleteBtn" class="modal-cancel" style="color:#dd2222;margin-top:6px;display:none" onclick="deleteObjective()">Eliminar objetivo</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const MONTHS_FULL=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DAYS_SHORT=['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
+const DAYS_FULL=['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'];
+
+const DEFAULT_CARDIO_OPTIONS=['Carrera Suave','Carrera Fuerte','Bici','Padel','Caminata','Core','Carrera Suave + Core','Carrera Fuerte + Core','Caminata + Core','Padel + Core'];
+const DEFAULT_GYM_OPTIONS=['Push','Pull','Legs','Legs + Pliometricos','Torso'];
+
+const DEFAULT_TRAINING={
+  1:{morning:'Caminata + Core',gym:'Push',notes:''},
+  2:{morning:'Carrera Suave + Core',gym:'Pull',notes:''},
+  3:{morning:'Caminata + Core',gym:'Legs + Pliometricos',notes:''},
+  4:{morning:'Carrera Suave + Core',gym:'Torso',notes:''},
+  5:{morning:'Legs',gym:'',notes:''},
+  6:{morning:'',gym:'',notes:''},
+  0:{morning:'Caminata libre',gym:'',notes:''},
+};
+
+const DEFAULT_HABITS=[
+  {id:'gym',name:'Gym',icon:'🏋️',freq:'weekdays',type:'gym'},
+  {id:'cardio',name:'Cardio',icon:'🏃',freq:'weekdays',type:'cardio'},
+  {id:'dieta',name:'Dieta',icon:'🥗',freq:'daily',type:'standard'},
+  {id:'agua',name:'3 Litros Agua',icon:'💧',freq:'daily',type:'standard'},
+  {id:'suplementos',name:'Suplementos',icon:'💊',freq:'daily',type:'standard'},
+  {id:'fumar',name:'No Fumar',icon:'🚭',freq:'daily',type:'standard'},
+  {id:'x',name:'X',icon:'⚡',freq:'daily',type:'standard'},
+];
+
+const DAILY_PHRASES=["Hoy es otro dia para ser mejor que ayer.", "La constancia no es motivacion. Es decision.", "Un dia mas. Una version mejor.", "No hay atajos. Hay trabajo.", "La incomodidad de hoy es el resultado de manana.", "Cada rep cuenta. Cada decision importa.", "Rise or Rust. Tu eliges cada dia.", "El cuerpo consigue lo que la mente cree.", "La disciplina pesa menos que el arrepentimiento.", "Hoy entrenas tu cuerpo. Manana agradeces el esfuerzo.", "No te compares con nadie. Solo con quien eras ayer.", "El dolor es temporal. El orgullo es permanente.", "Los habitos de hoy son el fisico de manana.", "Cada dia que entrenas, te alejas del oxido.", "No busques motivacion. Crea el habito.", "La rutina es el arma secreta de los que triunfan.", "Hoy puede ser el dia que lo cambia todo.", "El cansancio es temporal. Rendirse es permanente.", "Haz lo que tiene que hacerse, cuando tiene que hacerse.", "Tu cuerpo puede mas de lo que tu mente cree.", "Cada pequeno paso es un paso hacia adelante.", "La excelencia no es un acto. Es un habito.", "Levantate. Entrena. Come bien. Repite.", "El progreso es silencioso pero imparable.", "No necesitas ser perfecto. Necesitas ser constante.", "El mejor momento para empezar fue ayer. El segundo mejor es ahora.", "Que tu unico rival seas tu mismo.", "La transformacion empieza cuando dejas de buscar excusas.", "Confia en el proceso. Los resultados llegan.", "Rise. Siempre Rise."];
+const DEFAULT_STREAK_KEYS=['gym','dieta'];
+
+let state={habits:{},agenda:{},weights:[],customHabits:null,training:null,streakKeys:null,mood:{},weightGoal:null,vacations:{},cardioOptions:null,gymOptions:null};
+let selectedHabit=null,selectedDateKey=null;
+let calYear,calMonth,calYearAgenda,calMonthAgenda,calYearPeso,calMonthPeso;
+let newHabitFreq='daily',editingTraining=null,tempStreakKeys=null;
+let calOpen={habitos:false,agenda:false,peso:false};
+
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function dateToKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function keyToDate(key){const[y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
+function todayDow(){return new Date().getDay();}
+function keyDow(key){return keyToDate(key).getDay();}
+function getHabits(){return (state.customHabits||DEFAULT_HABITS).filter(h=>!h.archived);}
+function getAllHabits(){return state.customHabits||DEFAULT_HABITS;}
+function getTraining(){return state.training||DEFAULT_TRAINING;}
+function getStreakKeys(){return state.streakKeys||DEFAULT_STREAK_KEYS;}
+function getCardioOptions(){return state.cardioOptions||[...DEFAULT_CARDIO_OPTIONS];}
+function getGymOptions(){return state.gymOptions||[...DEFAULT_GYM_OPTIONS];}
+function habitApplies(h,key){
+  if(state.vacations&&state.vacations[key])return false;
+  const dow=keyDow(key);
+  if(h.freq==='daily')return true;
+  if(h.freq==='weekdays')return dow>=1&&dow<=5;
+  if(h.freq==='weekend')return dow===0||dow===6;
+  if(h.freq==='custom')return h.customDays&&h.customDays.includes(dow);
+  return true;
+}
+function getApplicable(key){return getHabits().filter(h=>habitApplies(h,key));}
+function formatDateLabel(key){if(key===todayKey())return 'Hoy';const d=keyToDate(key);return `${DAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+async function loadState(){
+  const keys=['habits','agenda','weights','customHabits','training','streakKeys','mood','weightGoal','vacations','cardioOptions','gymOptions','objectives'];
+  for(const k of keys){try{const r=localStorage.getItem('ror7_'+k);if(r){if(k==='weightGoal')state[k]=parseFloat(r);else state[k]=JSON.parse(r);}}catch(e){}}
+}
+async function saveState(){
+  const toSave={habits:state.habits,agenda:state.agenda,weights:state.weights,mood:state.mood,vacations:state.vacations||{}};
+  if(state.customHabits)toSave.customHabits=state.customHabits;
+  if(state.training)toSave.training=state.training;
+  if(state.streakKeys)toSave.streakKeys=state.streakKeys;
+  if(state.weightGoal)toSave.weightGoal=state.weightGoal;
+  if(state.cardioOptions)toSave.cardioOptions=state.cardioOptions;
+  if(state.gymOptions)toSave.gymOptions=state.gymOptions;
+  if(state.objectives)toSave.objectives=state.objectives;
+  for(const[k,v]of Object.entries(toSave)){try{localStorage.setItem('ror7_'+k,JSON.stringify(v));}catch(e){}}
+}
+
+// ── STREAK ──
+function calcStreak(){
+  const keys=getStreakKeys();let streak=0,best=0,current=0;
+  const d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(state.vacations&&state.vacations[key]){d.setDate(d.getDate()-1);continue;}
+    const applicable=keys.filter(hid=>{const h=getHabits().find(x=>x.id===hid);return h&&habitApplies(h,key);});
+    if(!applicable.length){d.setDate(d.getDate()-1);continue;}
+    const dayData=state.habits[key]||{};
+    const allDone=applicable.every(hid=>dayData[hid]==='done');
+    if(allDone){current++;if(i===0||streak>0)streak=current;}
+    else{if(i>0)break;current=0;streak=0;}
+    best=Math.max(best,current);d.setDate(d.getDate()-1);
+  }
+  return{streak,best};
+}
+
+function getDayPct(key){
+  if(state.vacations&&state.vacations[key])return null;
+  const applicable=getApplicable(key);if(!applicable.length)return null;
+  const day=state.habits[key];if(!day)return null;
+  const done=applicable.filter(h=>day[h.id]==='done').length;
+  const filled=applicable.filter(h=>day[h.id]).length;
+  if(!filled)return null;
+  return Math.round((done/applicable.length)*100);
+}
+
+// ── SUMMARY ──
+function renderSummary(){
+  const key=todayKey(),dow=todayDow(),plan=getTraining()[dow]||{};
+  const isVac=state.vacations&&state.vacations[key];
+  const applicable=getApplicable(key),dayData=state.habits[key]||{};
+  const done=applicable.filter(h=>dayData[h.id]==='done').length;
+  const pct=applicable.length?Math.round((done/applicable.length)*100):0;
+  document.getElementById('summaryPct').textContent=isVac?'VAC':pct+'%';
+  document.getElementById('summaryFill').style.width=isVac?'100%':pct+'%';
+  const{streak,best}=calcStreak();
+  // Weight in summary
+  const wSummaryEl=document.getElementById('weightInSummary');
+  if(wSummaryEl&&state.weights&&state.weights.length){
+    const cw=state.weights[state.weights.length-1].weight;
+    const goal=state.weightGoal;
+    wSummaryEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px">Peso actual</div>
+      ${goal?`<div style="font-size:10px;color:var(--muted)">Objetivo: ${goal}kg</div>`:''}
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Black Ops One',sans-serif;font-size:28px;color:var(--text);line-height:1">${cw}<span style="font-size:14px;color:var(--muted)">kg</span></div>
+        ${goal?`<div style="font-size:10px;color:${cw-goal<0?'var(--green)':'var(--danger)'}">${(cw-goal>0?'+':'')+(cw-goal).toFixed(1)}kg para objetivo</div>`:''}
+      </div>
+    </div>`;
+    wSummaryEl.style.display='block';
+  } else if(wSummaryEl) wSummaryEl.style.display='none';
+  const sEl=document.getElementById('streakNum');sEl.textContent=streak;sEl.style.color=streak>0?'var(--logo-green)':'#111';
+  document.getElementById('streakBest').textContent=`Mejor racha: ${best} dias`;
+  const dayOfYear=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/(1000*60*60*24));
+  const phraseEl=document.getElementById('dailyPhrase');
+  if(phraseEl)phraseEl.textContent=DAILY_PHRASES[dayOfYear%DAILY_PHRASES.length];
+
+  let html='';
+  if(isVac){html=`<div class="training-block vacation"><div class="training-block-tag">Hoy</div><div class="training-block-title">Dia de vacaciones</div></div>`;}
+  else{
+    const gymDone=dayData['gym']==='done',cardioDone=dayData['cardio']==='done';
+    const morningPlan=plan.morning&&plan.morning.trim()!=='';
+    const gymPlan=plan.gym&&plan.gym.trim()!=='';
+    if(morningPlan)html+=`<div class="training-block ${cardioDone?'completed':''}"><div class="training-block-tag">Cardio / Movilidad</div><div class="training-block-title">${dayData['cardio_detail']||plan.morning}</div>${cardioDone&&dayData['cardio_detail']?`<div class="training-done-detail">${dayData['cardio_detail']}</div>`:''}</div>`;
+    if(gymPlan)html+=`<div class="training-block ${gymDone?'completed':''}"><div class="training-block-tag">Gym</div><div class="training-block-title">${dayData['gym_detail']||plan.gym}</div>${gymDone&&dayData['gym_detail']?`<div class="training-done-detail">${dayData['gym_detail']}</div>`:''}</div>`;
+    if(!morningPlan&&!gymPlan)html=`<div class="card"><div style="color:var(--muted);font-size:12px;letter-spacing:1px">Descanso</div></div>`;
+  }
+  document.getElementById('summaryTraining').innerHTML=html;
+  const pending=applicable.filter(h=>!dayData[h.id]);
+  const pel=document.getElementById('summaryPending');
+  if(isVac){pel.innerHTML=`<div style="text-align:center;padding:10px 0;font-size:11px;color:var(--muted)">Dia libre</div>`;}
+  else if(!pending.length){pel.innerHTML=`<div style="text-align:center;padding:10px 0;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Todo completado</div>`;}
+  else{
+    // Add individual habit streaks for streak-key habits
+    const hStreak=(hid)=>{let s=0;const d2=new Date();d2.setHours(0,0,0,0);for(let i=0;i<60;i++){const k=`${d2.getFullYear()}-${String(d2.getMonth()+1).padStart(2,'0')}-${String(d2.getDate()).padStart(2,'0')}`;if(state.habits[k]&&state.habits[k][hid]==='done')s++;else if(i>0)break;d2.setDate(d2.getDate()-1);}return s;};
+    pel.innerHTML=pending.map(h=>`<div class="pending-row"><div class="pending-name">${h.name}</div><div class="pending-dot"></div></div>`).join('');
+  }
+  document.getElementById('moodText').value=state.mood[key]||'';
+  renderObjectives();
+  // Week summary
+  const weekEl=document.getElementById('weekSummary');
+  if(weekEl){
+    const d2=new Date();d2.setHours(0,0,0,0);
+    const dow2=d2.getDay();
+    const monday=new Date(d2);monday.setDate(d2.getDate()-(dow2===0?6:dow2-1));
+    let weekDone=0,weekTotal=0;
+    for(let i=0;i<7;i++){
+      const wd=new Date(monday);wd.setDate(monday.getDate()+i);
+      const wk=`${wd.getFullYear()}-${String(wd.getMonth()+1).padStart(2,'0')}-${String(wd.getDate()).padStart(2,'0')}`;
+      if(wk>todayKey())break;
+      const applicable=getApplicable(wk);
+      const dayData=state.habits[wk]||{};
+      weekTotal+=applicable.length;
+      weekDone+=applicable.filter(h=>dayData[h.id]==='done').length;
+    }
+    const weekPct=weekTotal?Math.round((weekDone/weekTotal)*100):0;
+    const daysOfWeek=dow2===0?7:dow2;
+    weekEl.innerHTML=`
+      <div><div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px">Esta semana</div>
+      <div style="font-size:11px;color:var(--muted)">${daysOfWeek} dia${daysOfWeek>1?'s':''} registrados</div></div>
+      <div style="text-align:right">
+        <div style="font-family:'Black Ops One',sans-serif;font-size:28px;color:${weekPct>=80?'var(--logo-green)':weekPct>=50?'#111':'var(--danger)'};line-height:1">${weekPct}%</div>
+        <div style="font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">completado</div>
+      </div>`;
+  }
+}
+
+function saveMood(){state.mood[todayKey()]=document.getElementById('moodText').value;saveState();showToast('Nota guardada');}
+
+// ── VACATION ──
+function toggleVacation(){
+  if(!state.vacations)state.vacations={};
+  const key=selectedDateKey;
+  if(state.vacations[key])delete state.vacations[key];else state.vacations[key]=true;
+  saveState();renderHabits();if(calOpen.habitos)renderCalendar();renderSummary();
+  showToast(state.vacations[key]?'Dia de vacaciones':'Vacaciones eliminadas');
+}
+
+// ── CALENDARS ──
+function buildCal(container,year,month,todayStr,selectedKey,onSelect,getPct,allowFuture){
+  const firstDay=new Date(year,month,1).getDay(),daysInMonth=new Date(year,month+1,0).getDate();
+  container.innerHTML='';
+  ['L','M','X','J','V','S','D'].forEach(d=>{const el=document.createElement('div');el.className='cal-day-label';el.textContent=d;container.appendChild(el);});
+  const offset=(firstDay+6)%7;
+  for(let i=0;i<offset;i++){const el=document.createElement('div');el.className='cal-day empty';container.appendChild(el);}
+  for(let d=1;d<=daysInMonth;d++){
+    const key=dateToKey(year,month,d),isToday=key===todayStr,isSelected=key===selectedKey,isFuture=key>todayStr;
+    const isVac=state.vacations&&state.vacations[key];
+    const pct=getPct(key),barW=typeof pct==='number'?pct/100:0;
+    const el=document.createElement('div');
+    el.className=`cal-day${isToday?' today':''}${isSelected?' selected':''}${isFuture&&!allowFuture?' future':''}${pct!==null&&!isVac?' has-data':''}${isVac?' vacation-day':''}`;
+    const pctText=isVac?'V':typeof pct==='number'?pct+'%':'';
+    el.innerHTML=`<div class="cal-day-num">${d}</div><div class="cal-day-pct">${pctText}</div><div class="cal-day-bar" style="transform:scaleX(${barW})"></div>`;
+    if(!isFuture||allowFuture)el.onclick=()=>onSelect(key);
+    container.appendChild(el);
+  }
+}
+
+function toggleCal(section){
+  calOpen[section]=!calOpen[section];
+  document.getElementById('calBtn'+cap(section)).classList.toggle('open',calOpen[section]);
+  document.getElementById('calDrop'+cap(section)).classList.toggle('open',calOpen[section]);
+  if(calOpen[section]){if(section==='habitos')renderCalendar();if(section==='agenda')renderCalendarAgenda();if(section==='peso')renderCalendarPeso();}
+}
+function updateCalLabel(section,key){document.getElementById('calDate'+cap(section)).textContent=formatDateLabel(key);}
+
+function renderCalendar(){
+  document.getElementById('calMonthLabel').textContent=`${MONTHS[calMonth]} ${calYear}`;
+  buildCal(document.getElementById('calDays'),calYear,calMonth,todayKey(),selectedDateKey,key=>{selectedDateKey=key;renderCalendar();renderHabits();updateCalLabel('habitos',key);calOpen.habitos=false;document.getElementById('calBtnHabitos').classList.remove('open');document.getElementById('calDropHabitos').classList.remove('open');},getDayPct);
+}
+function renderCalendarAgenda(){
+  document.getElementById('calMonthLabelAgenda').textContent=`${MONTHS[calMonthAgenda]} ${calYearAgenda}`;
+  buildCal(document.getElementById('calDaysAgenda'),calYearAgenda,calMonthAgenda,todayKey(),selectedDateKey,key=>{selectedDateKey=key;renderCalendarAgenda();loadAgenda();updateCalLabel('agenda',key);calOpen.agenda=false;document.getElementById('calBtnAgenda').classList.remove('open');document.getElementById('calDropAgenda').classList.remove('open');},()=>null,true);
+}
+function renderCalendarPeso(){
+  document.getElementById('calMonthLabelPeso').textContent=`${MONTHS[calMonthPeso]} ${calYearPeso}`;
+  buildCal(document.getElementById('calDaysPeso'),calYearPeso,calMonthPeso,todayKey(),null,()=>{},key=>{const w=state.weights.find(x=>x.date===key);return w?w.weight:null;});
+}
+function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function changeMonthAgenda(dir){calMonthAgenda+=dir;if(calMonthAgenda>11){calMonthAgenda=0;calYearAgenda++;}if(calMonthAgenda<0){calMonthAgenda=11;calYearAgenda--;}renderCalendarAgenda();}
+function changeMonthPeso(dir){calMonthPeso+=dir;if(calMonthPeso>11){calMonthPeso=0;calYearPeso++;}if(calMonthPeso<0){calMonthPeso=11;calYearPeso--;}renderCalendarPeso();}
+
+// ── HABITS ──
+function renderHabits(){
+  const dayData=state.habits[selectedDateKey]||{},grid=document.getElementById('habitsGrid');
+  grid.innerHTML='';
+  const d=keyToDate(selectedDateKey),isToday=selectedDateKey===todayKey();
+  const isVac=state.vacations&&state.vacations[selectedDateKey];
+  document.getElementById('selectedDateLabel').textContent=isToday?'HOY':`${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`;
+  document.getElementById('vacationBtn').textContent=isVac?'QUITAR VAC':'VACACIONES';
+  const banner=document.getElementById('vacationBanner');
+  if(isVac)banner.innerHTML=`<div class="vacation-banner"><span class="vacation-text">Dia de vacaciones</span><span class="vacation-remove" onclick="toggleVacation()">Quitar</span></div>`;
+  else banner.innerHTML='';
+  const streakKeys=getStreakKeys();
+  getHabits().forEach(h=>{
+    const applies=habitApplies(h,selectedDateKey)&&!isVac;
+    const status=dayData[h.id]||'pending';
+    const detail=dayData[h.id+'_detail']||'';
+    const card=document.createElement('div');card.className=`habit-card ${status!=='pending'?status:''}`;
+    if(!applies)card.style.opacity='0.2';
+    if(applies){
+      if(h.type==='gym')card.onclick=()=>openGymModal(h);
+      else if(h.type==='cardio')card.onclick=()=>openCardioModal(h);
+      else card.onclick=()=>openHabitModal(h);
+    } else {
+      card.onclick=()=>openHabitEditOnly(h);
+    }
+    const checkIcon=status==='done'?'✓':status==='failed'?'✗':'';
+    const statusText=status==='done'?'Completado':status==='failed'?'Fallado':applies?'Pendiente':'—';
+    const freqLabel=h.freq==='daily'?'Diario':h.freq==='weekdays'?'Entre semana':'Fin de semana';
+    const isStreakKey=streakKeys.includes(h.id);
+    const hStrk=applies?getHabitStreak(h.id):0;
+    card.innerHTML=`<div class="habit-check">${checkIcon||h.icon}</div><div class="habit-info"><div class="habit-name">${h.name}</div><div class="habit-status">${statusText}</div>${detail&&status==='done'?`<div class="habit-detail">${detail}</div>`:''}</div><div class="habit-meta"><div class="habit-freq">${freqLabel}</div>${hStrk>1?`<div class="habit-streak-count">${hStrk}d</div>`:''}<div class="habit-streak-dot ${isStreakKey?'key':''}"></div></div>`;
+    grid.appendChild(card);
+  });
+  updateProgress();
+  // Show mood note for selected day
+  const noteEl=document.getElementById('habitDayNote');
+  if(noteEl){
+    const note=state.mood[selectedDateKey];
+    if(note&&note.trim()){
+      noteEl.style.display='block';
+      noteEl.querySelector('.habit-note-text').textContent=note;
+    } else {
+      noteEl.style.display='none';
+    }
+  }
+}
+
+
+
+function shareProgress(){
+  const{streak,best}=calcStreak();
+  const key=todayKey();
+  const applicable=getApplicable(key),dayData=state.habits[key]||{};
+  const done=applicable.filter(h=>dayData[h.id]==='done').length;
+  const pct=applicable.length?Math.round((done/applicable.length)*100):0;
+  const weight=state.weights.length?state.weights[state.weights.length-1].weight:null;
+  const objs=getObjectives();
+  const nextObj=objs.find(o=>new Date(o.date)>=new Date());
+  const today2=new Date();
+  const d2=today2.getDay(),monday=new Date(today2);monday.setDate(today2.getDate()-(d2===0?6:d2-1));
+  let wDone=0,wTotal=0;
+  for(let i=0;i<7;i++){const wd=new Date(monday);wd.setDate(monday.getDate()+i);const wk=`${wd.getFullYear()}-${String(wd.getMonth()+1).padStart(2,'0')}-${String(wd.getDate()).padStart(2,'0')}`;if(wk>todayKey())break;const app=getApplicable(wk),dd=state.habits[wk]||{};wTotal+=app.length;wDone+=app.filter(h=>dd[h.id]==='done').length;}
+  const weekPct=wTotal?Math.round((wDone/wTotal)*100):0;
+  let text=`RISE OR RUST 🔥
+`;
+  text+=`━━━━━━━━━━━━━━
+`;
+  text+=`Racha: ${streak} dias
+`;
+  text+=`Hoy: ${pct}%
+`;
+  text+=`Esta semana: ${weekPct}%
+`;
+  if(weight)text+=`Peso: ${weight}kg${state.weightGoal?' (objetivo: '+state.weightGoal+'kg)':''}
+`;
+  if(nextObj){const diff=Math.ceil((new Date(nextObj.date)-new Date())/(1000*60*60*24));text+=`${nextObj.emoji} ${nextObj.name}: ${diff} dias
+`;}
+  text+=`━━━━━━━━━━━━━━
+`;
+  text+=`El movimiento. El metodo. El cambio.`;
+  if(navigator.share){navigator.share({title:'Rise or Rust',text});}
+  else{navigator.clipboard.writeText(text).then(()=>showToast('Copiado al portapapeles')).catch(()=>showToast(text.split('\n')[1]));}
+}
+
+
+function moveHabit(id, dir){
+  if(!state.customHabits)state.customHabits=[...DEFAULT_HABITS];
+  const habits=state.customHabits.filter(h=>!h.archived);
+  const idx=habits.findIndex(h=>h.id===id);
+  const newIdx=idx+dir;
+  if(newIdx<0||newIdx>=habits.length)return;
+  // Find in full array and swap
+  const fullIdx=state.customHabits.findIndex(h=>h.id===id);
+  const targetId=habits[newIdx].id;
+  const targetFullIdx=state.customHabits.findIndex(h=>h.id===targetId);
+  [state.customHabits[fullIdx],state.customHabits[targetFullIdx]]=[state.customHabits[targetFullIdx],state.customHabits[fullIdx]];
+  saveState();renderHabits();
+}
+
+function getHabitStreak(hid){
+  let s=0;
+  const d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const h=getHabits().find(x=>x.id===hid);
+    if(!h||!habitApplies(h,key)){d.setDate(d.getDate()-1);continue;}
+    if(state.habits[key]&&state.habits[key][hid]==='done')s++;
+    else if(i>0)break;
+    else{s=0;break;}
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+
+function updateProgress(){
+  const applicable=getApplicable(selectedDateKey),dayData=state.habits[selectedDateKey]||{};
+  const isVac=state.vacations&&state.vacations[selectedDateKey];
+  const done=applicable.filter(h=>dayData[h.id]==='done').length;
+  const pct=isVac?100:applicable.length?Math.round((done/applicable.length)*100):0;
+  document.getElementById('progressPct').textContent=isVac?'VAC':pct+'%';
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+
+
+function openHabitEditOnly(habit){
+  selectedHabit=habit;
+  document.getElementById('modalHabitName').textContent=habit.name+' — No toca hoy';
+  // Hide done/fail/clear buttons, show only edit/delete/cancel
+  document.getElementById('habitActionBtns').style.display='none';
+  document.getElementById('habitEditOnlyBtns').style.display='flex';
+  document.getElementById('modal').classList.add('show');
+}
+
+function openHabitNormal(habit){
+  selectedHabit=habit;
+  document.getElementById('modalHabitName').textContent=habit.name;
+  document.getElementById('habitActionBtns').style.display='grid';
+  document.getElementById('habitEditOnlyBtns').style.display='none';
+  document.getElementById('modal').classList.add('show');
+}
+
+function openHabitModal(habit){selectedHabit=habit;document.getElementById('modalHabitName').textContent=habit.name;document.getElementById('habitActionBtns').style.display='grid';document.getElementById('habitEditOnlyBtns').style.display='none';document.getElementById('modal').classList.add('show');}
+
+function setHabit(status,detail){
+  if(!selectedHabit)return;
+  if(!state.habits[selectedDateKey])state.habits[selectedDateKey]={};
+  if(status===null){
+    delete state.habits[selectedDateKey][selectedHabit.id];
+    delete state.habits[selectedDateKey][selectedHabit.id+'_detail'];
+  } else {
+    state.habits[selectedDateKey][selectedHabit.id]=status;
+    if(detail)state.habits[selectedDateKey][selectedHabit.id+'_detail']=detail;
+    else delete state.habits[selectedDateKey][selectedHabit.id+'_detail'];
+  }
+  saveState();['modal','gymModal','cardioModal'].forEach(id=>closeModal(id));
+  renderHabits();if(calOpen.habitos)renderCalendar();renderSummary();
+  if(status==='done'&&navigator.vibrate)navigator.vibrate(50);
+  if(status===null)showToast('Borrado');
+  else showToast(status==='done'?'RISE':'Registrado');
+}
+
+function buildTrainingOptions(containerId,options,currentDetail,onSelectFn,onDeleteFn){
+  const container=document.getElementById(containerId);
+  container.innerHTML=options.map((opt,i)=>`<div class="training-option ${currentDetail===opt?'selected':''}" onclick="${onSelectFn}('${opt.replace(/'/g,"\\'")}')"><span>${opt}</span>${onDeleteFn?`<span class="training-option-del" onclick="event.stopPropagation();${onDeleteFn}(${i})">&#10005;</span>`:''}</div>`).join('');
+}
+
+function openCardioModal(habit){
+  selectedHabit=habit;document.getElementById('newCardioOption').value='';
+  const current=state.habits[selectedDateKey]&&state.habits[selectedDateKey]['cardio_detail'];
+  buildTrainingOptions('cardioOptions',getCardioOptions(),current,'selectCardioOpt','deleteCardioOpt');
+  document.getElementById('cardioModal').classList.add('show');
+}
+function openGymModal(habit){
+  selectedHabit=habit;document.getElementById('newGymOption').value='';
+  const current=state.habits[selectedDateKey]&&state.habits[selectedDateKey]['gym_detail'];
+  buildTrainingOptions('gymOptions',getGymOptions(),current,'selectGymOpt','deleteGymOpt');
+  document.getElementById('gymModal').classList.add('show');
+}
+function selectCardioOpt(opt){selectTrainingOption('cardio',opt);}
+function selectGymOpt(opt){selectTrainingOption('gym',opt);}
+
+function selectTrainingOption(type,option){
+  if(!selectedHabit)return;
+  if(!state.habits[selectedDateKey])state.habits[selectedDateKey]={};
+  state.habits[selectedDateKey][selectedHabit.id]='done';
+  state.habits[selectedDateKey][selectedHabit.id+'_detail']=option;
+  saveState();['gymModal','cardioModal'].forEach(id=>closeModal(id));
+  renderHabits();if(calOpen.habitos)renderCalendar();renderSummary();
+  if(navigator.vibrate)navigator.vibrate(50);
+  showToast('RISE — '+option);
+}
+
+function addCustomOption(type){
+  const input=document.getElementById('new'+cap(type)+'Option'),val=input.value.trim();if(!val)return;
+  if(type==='cardio'){if(!state.cardioOptions)state.cardioOptions=[...DEFAULT_CARDIO_OPTIONS];state.cardioOptions.push(val);}
+  else{if(!state.gymOptions)state.gymOptions=[...DEFAULT_GYM_OPTIONS];state.gymOptions.push(val);}
+  saveState();input.value='';
+  const current=state.habits[selectedDateKey]&&state.habits[selectedDateKey][type+'_detail'];
+  if(type==='cardio')buildTrainingOptions('cardioOptions',getCardioOptions(),current,'selectCardioOpt','deleteCardioOpt');
+  else buildTrainingOptions('gymOptions',getGymOptions(),current,'selectGymOpt','deleteGymOpt');
+  showToast('Opcion añadida');
+}
+function deleteCardioOpt(i){if(!state.cardioOptions)state.cardioOptions=[...DEFAULT_CARDIO_OPTIONS];state.cardioOptions.splice(i,1);saveState();const c=state.habits[selectedDateKey]&&state.habits[selectedDateKey]['cardio_detail'];buildTrainingOptions('cardioOptions',getCardioOptions(),c,'selectCardioOpt','deleteCardioOpt');}
+function deleteGymOpt(i){if(!state.gymOptions)state.gymOptions=[...DEFAULT_GYM_OPTIONS];state.gymOptions.splice(i,1);saveState();const c=state.habits[selectedDateKey]&&state.habits[selectedDateKey]['gym_detail'];buildTrainingOptions('gymOptions',getGymOptions(),c,'selectGymOpt','deleteGymOpt');}
+
+
+let editHabitFreq='daily';
+let editHabitDays=[];
+
+function openEditHabit(){
+  if(!selectedHabit)return;
+  const h=selectedHabit;
+  document.getElementById('editHabitName').value=h.name;
+  document.getElementById('editHabitIcon').value=h.icon||'';
+  editHabitFreq=h.freq||'daily';
+  editHabitDays=h.customDays?[...h.customDays]:[];
+  ['daily','weekdays','weekend','custom'].forEach(f=>document.getElementById('efreq-'+f).classList.toggle('selected',f===editHabitFreq));
+  document.getElementById('customDaysRow').style.display=editHabitFreq==='custom'?'block':'none';
+  [0,1,2,3,4,5,6].forEach(d=>document.getElementById('eday-'+d).classList.toggle('selected',editHabitDays.includes(d)));
+  document.getElementById('editHabitModal').classList.add('show');
+}
+
+function selectEditFreq(freq){
+  editHabitFreq=freq;
+  ['daily','weekdays','weekend','custom'].forEach(f=>document.getElementById('efreq-'+f).classList.toggle('selected',f===freq));
+  document.getElementById('customDaysRow').style.display=freq==='custom'?'block':'none';
+}
+
+function toggleEditDay(d){
+  if(editHabitDays.includes(d))editHabitDays=editHabitDays.filter(x=>x!==d);
+  else editHabitDays.push(d);
+  document.getElementById('eday-'+d).classList.toggle('selected',editHabitDays.includes(d));
+}
+
+function saveHabitEdit(){
+  if(!selectedHabit)return;
+  const name=document.getElementById('editHabitName').value.trim();
+  const icon=document.getElementById('editHabitIcon').value.trim();
+  if(!name){showToast('Pon un nombre');return;}
+  if(!state.customHabits)state.customHabits=[...DEFAULT_HABITS];
+  const idx=state.customHabits.findIndex(h=>h.id===selectedHabit.id);
+  if(idx>=0){
+    state.customHabits[idx].name=name;
+    state.customHabits[idx].icon=icon||state.customHabits[idx].icon;
+    state.customHabits[idx].freq=editHabitFreq;
+    if(editHabitFreq==='custom')state.customHabits[idx].customDays=[...editHabitDays];
+  }
+  saveState();closeModal('editHabitModal');closeModal('modal');renderHabits();renderSummary();showToast('Habito actualizado');
+}
+
+let newHabitType='standard';
+let newHabitCustomDays=[];
+function openAddHabit(){
+  newHabitFreq='daily';newHabitType='standard';newHabitCustomDays=[];
+  selectFreq('daily');
+  ['standard','cardio','gym'].forEach(t=>document.getElementById('htype-'+t).classList.toggle('selected',t==='standard'));
+  document.getElementById('newHabitName').value='';
+  document.getElementById('newHabitIcon').value='';
+  document.getElementById('newCustomDaysRow').style.display='none';
+  document.getElementById('addHabitModal').classList.add('show');
+}
+function selectHabitType(t){
+  newHabitType=t;
+  ['standard','cardio','gym'].forEach(x=>document.getElementById('htype-'+x).classList.toggle('selected',x===t));
+}
+function toggleNewDay(d){
+  if(newHabitCustomDays.includes(d))newHabitCustomDays=newHabitCustomDays.filter(x=>x!==d);
+  else newHabitCustomDays.push(d);
+  document.getElementById('nday-'+d).classList.toggle('selected',newHabitCustomDays.includes(d));
+}
+function selectFreq(freq){newHabitFreq=freq;['daily','weekdays','weekend','custom'].forEach(f=>{const el=document.getElementById('freq-'+f);if(el)el.classList.toggle('selected',f===freq);});const cdr=document.getElementById('newCustomDaysRow');if(cdr)cdr.style.display=freq==='custom'?'block':'none';}
+function saveNewHabit(){
+  const name=document.getElementById('newHabitName').value.trim(),icon=document.getElementById('newHabitIcon').value.trim()||'•';
+  if(!name){showToast('Pon un nombre');return;}
+  if(!state.customHabits)state.customHabits=[...DEFAULT_HABITS];
+  const newH={id:'h_'+Date.now(),name,icon,freq:newHabitFreq,type:newHabitType};
+  if(newHabitFreq==='custom')newH.customDays=[...newHabitCustomDays];
+  state.customHabits.push(newH);
+  saveState();closeModal('addHabitModal');renderHabits();renderSummary();showToast('Habito añadido');
+}
+
+function openStreakConfig(){
+  tempStreakKeys=[...getStreakKeys()];
+  document.getElementById('streakConfigList').innerHTML=getHabits().map(h=>`<div class="streak-config-item"><div class="streak-config-name">${h.name}</div><div class="toggle ${tempStreakKeys.includes(h.id)?'on':''}" id="stoggle_${h.id}" onclick="toggleStreakKey('${h.id}')"></div></div>`).join('');
+  document.getElementById('streakConfigModal').classList.add('show');
+}
+function toggleStreakKey(id){if(tempStreakKeys.includes(id))tempStreakKeys=tempStreakKeys.filter(x=>x!==id);else tempStreakKeys.push(id);document.getElementById('stoggle_'+id).classList.toggle('on',tempStreakKeys.includes(id));}
+function saveStreakConfig(){state.streakKeys=tempStreakKeys;saveState();closeModal('streakConfigModal');renderSummary();renderHabits();showToast('Racha actualizada');}
+
+// ── TRAINING ──
+function renderTraining(){
+  const plan=getTraining(),container=document.getElementById('trainingCards'),today=todayDow();
+  container.innerHTML='';
+  document.getElementById('trainingDayLabel').textContent=`SEMANA — HOY: ${DAYS_FULL[today]}`;
+  [1,2,3,4,5,6,0].forEach(dow=>{
+    const d=plan[dow]||{morning:'',gym:'',notes:''},isToday=dow===today;
+    const card=document.createElement('div');card.className=`training-day-card${isToday?' today-card':''}`;
+    let html=`<div class="training-day-name">${DAYS_FULL[dow]}</div>`;
+    if(d.morning)html+=`<div class="training-session"><div class="training-session-label">Cardio / Movilidad</div><div class="training-session-row"><div class="training-session-current">${d.morning}</div><button class="training-edit-btn" onclick="openEditTraining(${dow},'morning')">CAMBIAR</button></div></div>`;
+    if(d.gym)html+=`<div class="training-session"><div class="training-session-label">Gym</div><div class="training-session-row"><div class="training-session-current">${d.gym}</div><button class="training-edit-btn" onclick="openEditTraining(${dow},'gym')">CAMBIAR</button></div></div>`;
+    if(!d.morning&&!d.gym)html+=`<div style="color:var(--muted);font-size:12px;letter-spacing:1px">Descanso</div>`;
+    html+=`<div class="hevy-note">Series y pesos: <span>HEVY</span></div>`;
+    html+=`<textarea class="training-notes" placeholder="Notas rapidas..." onblur="saveTrainingNotes(${dow},this.value)">${d.notes||''}</textarea>`;
+    card.innerHTML=html;container.appendChild(card);
+  });
+}
+
+function openEditTraining(dow,session){
+  editingTraining={dow,session};const plan=getTraining(),d=plan[dow]||{},currentVal=d[session]||'';
+  document.getElementById('editTrainingTitle').textContent=DAYS_FULL[dow];
+  document.getElementById('editTrainingSubtitle').textContent=session==='morning'?'CARDIO / MOVILIDAD':'GYM';
+  document.getElementById('newEditOption').value='';
+  const opts=session==='morning'?getCardioOptions():getGymOptions();
+  document.getElementById('editTrainingOptions').innerHTML=opts.map(opt=>`<div class="training-option ${currentVal===opt?'selected':''}" onclick="selectEditTrainingOpt('${opt.replace(/'/g,"\\'")}')"><span>${opt}</span></div>`).join('');
+  document.getElementById('editTrainingModal').classList.add('show');
+}
+function selectEditTrainingOpt(opt){
+  if(!editingTraining)return;
+  if(!state.training)state.training=JSON.parse(JSON.stringify(DEFAULT_TRAINING));
+  if(!state.training[editingTraining.dow])state.training[editingTraining.dow]={morning:'',gym:'',notes:''};
+  state.training[editingTraining.dow][editingTraining.session]=opt;
+  saveState();closeModal('editTrainingModal');renderTraining();renderSummary();showToast('Guardado — '+opt);
+}
+function addCustomOptionEdit(){
+  const val=document.getElementById('newEditOption').value.trim();if(!val)return;
+  const session=editingTraining&&editingTraining.session;
+  if(session==='morning'){if(!state.cardioOptions)state.cardioOptions=[...DEFAULT_CARDIO_OPTIONS];state.cardioOptions.push(val);}
+  else{if(!state.gymOptions)state.gymOptions=[...DEFAULT_GYM_OPTIONS];state.gymOptions.push(val);}
+  saveState();document.getElementById('newEditOption').value='';openEditTraining(editingTraining.dow,editingTraining.session);showToast('Opcion añadida');
+}
+function saveTrainingNotes(dow,val){
+  if(!state.training)state.training=JSON.parse(JSON.stringify(DEFAULT_TRAINING));
+  if(!state.training[dow])state.training[dow]={morning:'',gym:'',notes:''};
+  state.training[dow].notes=val;saveState();
+}
+
+// ── AGENDA ──
+function toggleAgendaSection(id){document.getElementById(id).classList.toggle('open');}
+function updatePreview(textareaId,previewId){const val=document.getElementById(textareaId).value.trim();document.getElementById(previewId).textContent=val?val.substring(0,30)+(val.length>30?'...':''):'';}
+
+function loadAgenda(){
+  const key=selectedDateKey,day=state.agenda[key]||{};
+  document.getElementById('agendaMañana').value=day.mañana||'';
+  document.getElementById('agendaTarde').value=day.tarde||'';
+  document.getElementById('agendaNoche').value=day.noche||'';
+  // Auto resize textareas
+  ['agendaMañana','agendaTarde','agendaNoche'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.height='auto';el.style.height=Math.max(60,el.scrollHeight)+'px';}});
+  updatePreview('agendaMañana','previewManana');
+  updatePreview('agendaTarde','previewTarde');
+  updatePreview('agendaNoche','previewNoche');
+  renderTasks(key);
+  const d=keyToDate(key),isToday=key===todayKey();
+  document.getElementById('agendaDateLabel').textContent=isToday?'HOY':`${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`;
+  updateCalLabel('agenda',key);
+  if(agendaWeekView)renderWeekView();
+}
+function saveAgenda(){
+  state.agenda[selectedDateKey]={mañana:document.getElementById('agendaMañana').value,tarde:document.getElementById('agendaTarde').value,noche:document.getElementById('agendaNoche').value};
+  updatePreview('agendaMañana','previewManana');updatePreview('agendaTarde','previewTarde');updatePreview('agendaNoche','previewNoche');
+  saveState();showToast('Guardado');
+}
+
+// ── STATS ──
+function renderStats(){
+  const habits=getHabits();
+  const allDays=Object.keys(state.habits).sort();
+  const totalDays=allDays.length;
+
+  // Global stats
+  let totalDone=0,totalPossible=0,longestStreak=calcStreak().best,currentStreak=calcStreak().streak;
+  allDays.forEach(key=>{
+    const applicable=getApplicable(key),dayData=state.habits[key]||{};
+    totalPossible+=applicable.length;
+    totalDone+=applicable.filter(h=>dayData[h.id]==='done').length;
+  });
+  const globalPct=totalPossible?Math.round((totalDone/totalPossible)*100):0;
+
+  document.getElementById('statsGlobal').innerHTML=`
+    <div class="stat-card"><div class="stat-card-val">${currentStreak}</div><div class="stat-card-label">Racha actual</div></div>
+    <div class="stat-card"><div class="stat-card-val">${longestStreak}</div><div class="stat-card-label">Mejor racha</div></div>
+    <div class="stat-card"><div class="stat-card-val">${globalPct}%</div><div class="stat-card-label">Exito global</div></div>
+    <div class="stat-card"><div class="stat-card-val">${totalDays}</div><div class="stat-card-label">Dias registrados</div></div>
+  `;
+
+  // Habit success rates
+  const habitStats=habits.map(h=>{
+    let possible=0,done=0;
+    allDays.forEach(key=>{if(habitApplies(h,key)){possible++;if(state.habits[key]&&state.habits[key][h.id]==='done')done++;}});
+    return{name:h.name,pct:possible?Math.round((done/possible)*100):0,done,possible};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  document.getElementById('statsHabits').innerHTML=habitStats.map(h=>`
+    <div class="stat-bar-row">
+      <div class="stat-bar-label">${h.name}</div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${h.pct}%"></div></div>
+      <div class="stat-bar-pct">${h.pct}%</div>
+    </div>`).join('');
+
+  // Gym types
+  const gymCounts={};
+  allDays.forEach(key=>{const d=state.habits[key]&&state.habits[key]['gym_detail'];if(d)gymCounts[d]=(gymCounts[d]||0)+1;});
+  const gymTotal=Object.values(gymCounts).reduce((a,b)=>a+b,0)||1;
+  const gymEl=document.getElementById('statsGym');
+  if(Object.keys(gymCounts).length){
+    gymEl.innerHTML=Object.entries(gymCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="stat-bar-row"><div class="stat-bar-label">${k}</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.round(v/gymTotal*100)}%"></div></div><div class="stat-bar-pct">${v}x</div></div>`).join('');
+  } else gymEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0">Sin registros aun</div>';
+
+  // Cardio types
+  const cardioCounts={};
+  allDays.forEach(key=>{const d=state.habits[key]&&state.habits[key]['cardio_detail'];if(d)cardioCounts[d]=(cardioCounts[d]||0)+1;});
+  const cardioTotal=Object.values(cardioCounts).reduce((a,b)=>a+b,0)||1;
+  const cardioEl=document.getElementById('statsCardio');
+  if(Object.keys(cardioCounts).length){
+    cardioEl.innerHTML=Object.entries(cardioCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="stat-bar-row"><div class="stat-bar-label">${k}</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.round(v/cardioTotal*100)}%"></div></div><div class="stat-bar-pct">${v}x</div></div>`).join('');
+  } else cardioEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0">Sin registros aun</div>';
+
+  // Training history
+  const histEl=document.getElementById('trainingHistory');
+  const daysWithTraining=allDays.filter(key=>{const d=state.habits[key];return d&&(d['gym_detail']||d['cardio_detail']);}).reverse().slice(0,20);
+  if(daysWithTraining.length){
+    histEl.innerHTML=daysWithTraining.map(key=>{
+      const d=state.habits[key]||{},date=keyToDate(key);
+      const gym=d['gym_detail'],cardio=d['cardio_detail'];
+      return `<div class="history-entry">
+        <div class="history-entry-date">${DAYS_FULL[date.getDay()]} ${date.getDate()} ${MONTHS_FULL[date.getMonth()]}</div>
+        <div class="history-entry-items">
+          ${cardio?`<div class="history-item"><div class="history-item-dot"></div><span>${cardio}</span></div>`:''}
+          ${gym?`<div class="history-item"><div class="history-item-dot"></div><span>${gym}</span></div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  } else histEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin historial aun</div>';
+
+
+  // Streak history
+  const streakHistEl=document.getElementById('streakHistory');
+  if(streakHistEl){
+    // Calculate all streaks
+    const allDaysSorted2=Object.keys(state.habits).sort();
+    if(allDaysSorted2.length){
+      const streaks=[];let cur=0,curStart='';
+      const d3=new Date(allDaysSorted2[0]);
+      const today3=new Date(todayKey());
+      while(d3<=today3){
+        const key=`${d3.getFullYear()}-${String(d3.getMonth()+1).padStart(2,'0')}-${String(d3.getDate()).padStart(2,'0')}`;
+        const applicable=getStreakKeys().filter(hid=>{const h=getHabits().find(x=>x.id===hid);return h&&habitApplies(h,key);});
+        const dayData=state.habits[key]||{};
+        const allDone=applicable.length>0&&applicable.every(hid=>dayData[hid]==='done');
+        if(allDone){if(cur===0)curStart=key;cur++;}
+        else{if(cur>0)streaks.push({start:curStart,length:cur});cur=0;}
+        d3.setDate(d3.getDate()+1);
+      }
+      if(cur>0)streaks.push({start:curStart,length:cur});
+      streaks.sort((a,b)=>b.length-a.length);
+      if(streaks.length){
+        const max=streaks[0].length||1;
+        streakHistEl.innerHTML=streaks.slice(0,5).map((s,i)=>{
+          const d=keyToDate(s.start);
+          return `<div class="stat-bar-row">
+            <div class="stat-bar-label">${d.getDate()} ${MONTHS_FULL[d.getMonth()]}</div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.round(s.length/max*100)}%"></div></div>
+            <div class="stat-bar-pct">${s.length}d</div>
+          </div>`;
+        }).join('');
+      } else streakHistEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin rachas aun</div>';
+    } else streakHistEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin datos aun</div>';
+  }
+
+  // Best day of week
+  const bestDayEl=document.getElementById('statsBestDay');
+  if(bestDayEl){
+    const dayTotals=[0,1,2,3,4,5,6].map(dow=>{
+      let done=0,possible=0;
+      Object.keys(state.habits).forEach(key=>{
+        if(keyDow(key)!==dow)return;
+        const applicable=getApplicable(key),dayData=state.habits[key]||{};
+        possible+=applicable.length;
+        done+=applicable.filter(h=>dayData[h.id]==='done').length;
+      });
+      return{dow,pct:possible?Math.round((done/possible)*100):0,possible};
+    }).filter(d=>d.possible>0).sort((a,b)=>b.pct-a.pct);
+    if(dayTotals.length){
+      const best=dayTotals[0],worst=dayTotals[dayTotals.length-1];
+      bestDayEl.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div><div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Mejor dia</div>
+          <div style="font-size:15px;font-weight:700;color:var(--logo-green)">${DAYS_FULL[best.dow]}</div></div>
+          <div style="font-family:'Black Ops One',sans-serif;font-size:24px;color:var(--logo-green)">${best.pct}%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+          <div><div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">Peor dia</div>
+          <div style="font-size:15px;font-weight:700;color:var(--danger)">${DAYS_FULL[worst.dow]}</div></div>
+          <div style="font-family:'Black Ops One',sans-serif;font-size:24px;color:var(--danger)">${worst.pct}%</div>
+        </div>`;
+    } else bestDayEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin datos aun</div>';
+  }
+
+  // Weekly completion %
+  const weeklyEl=document.getElementById('statsWeekly');
+  if(weeklyEl){
+    const weeks=[];
+    const allDaysSorted=Object.keys(state.habits).sort();
+    if(allDaysSorted.length){
+      // Group by week
+      const weekMap={};
+      allDaysSorted.forEach(key=>{
+        const d=keyToDate(key);
+        const monday=new Date(d);const dow=d.getDay();monday.setDate(d.getDate()-(dow===0?6:dow-1));
+        const wk=`${monday.getFullYear()}-${String(monday.getMonth()+1).padStart(2,'0')}-${String(monday.getDate()).padStart(2,'0')}`;
+        if(!weekMap[wk])weekMap[wk]={done:0,possible:0,label:`${monday.getDate()} ${MONTHS_FULL[monday.getMonth()]}`};
+        const applicable=getApplicable(key),dayData=state.habits[key]||{};
+        weekMap[wk].possible+=applicable.length;
+        weekMap[wk].done+=applicable.filter(h=>dayData[h.id]==='done').length;
+      });
+      const weekKeys=Object.keys(weekMap).sort().slice(-8);
+      const maxPct=100;
+      weeklyEl.innerHTML=`<div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:6px">`+
+        weekKeys.map(wk=>{
+          const w=weekMap[wk];const pct=w.possible?Math.round(w.done/w.possible*100):0;
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="font-size:8px;color:var(--muted)">${pct}%</div>
+            <div style="width:100%;background:var(--logo-green);border-radius:4px;height:${Math.max(4,pct*0.7)}px;transition:height 0.3s"></div>
+          </div>`;
+        }).join('')+`</div>`+
+        `<div style="display:flex;gap:6px">`+weekKeys.map(wk=>`<div style="flex:1;font-size:7px;color:var(--muted);text-align:center;overflow:hidden">${weekMap[wk].label}</div>`).join('')+'</div>';
+    } else weeklyEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin datos aun</div>';
+  }
+
+  // Mood history
+  const moodEl=document.getElementById('moodHistory'); if(!moodEl)return;
+  const moodDays=Object.keys(state.mood).filter(k=>state.mood[k]&&state.mood[k].trim()).sort().reverse().slice(0,10);
+  if(moodDays.length){
+    moodEl.innerHTML=moodDays.map(key=>{
+      const d=keyToDate(key);
+      return `<div class="history-entry"><div class="history-entry-date">${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}</div><div style="font-size:13px;color:var(--text);line-height:1.5;margin-top:4px">${state.mood[key]}</div></div>`;
+    }).join('');
+  } else moodEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin notas aun</div>';
+}
+
+// ── PESO ──
+function addWeight(){
+  const val=parseFloat(document.getElementById('weightInput').value);
+  if(!val||val<40||val>200){showToast('Peso invalido');return;}
+  const gv=parseFloat(document.getElementById('weightGoalInput').value);
+  if(gv&&gv>=40&&gv<=200)state.weightGoal=gv;
+  state.weights=state.weights.filter(w=>w.date!==todayKey());
+  state.weights.push({date:todayKey(),weight:val,ts:Date.now()});
+  state.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  saveState();document.getElementById('weightInput').value='';renderWeights();showToast('Registrado');
+}
+function renderWeights(){
+  if(state.weightGoal)document.getElementById('weightGoalInput').value=state.weightGoal;
+  const weights=state.weights,goal=state.weightGoal;
+  if(weights.length>0){
+    const cur=weights[weights.length-1].weight;
+    document.getElementById('statActual').textContent=cur+'kg';
+    document.getElementById('statObjetivo').textContent=goal?goal+'kg':'—';
+    if(goal){const diff=cur-goal;const el=document.getElementById('statDiff');el.textContent=(diff>0?'+':'')+diff.toFixed(1)+'kg';el.className='weight-stat-val '+(diff<0?'negative':diff>0?'positive':'');}
+    else document.getElementById('statDiff').textContent='—';
+  }
+  drawChart();renderCalendarPeso();
+  const histEl=document.getElementById('weightHistory');
+  if(!weights.length){histEl.innerHTML=`<div class="weight-history-title">HISTORIAL</div><div style="text-align:center;padding:30px;color:var(--muted);font-size:12px">Registra tu primer peso</div>`;return;}
+  let html='<div class="weight-history-title">HISTORIAL</div>';
+  [...weights].reverse().forEach((w,i,arr)=>{const prev=arr[i+1];let dH='';if(prev){const d=w.weight-prev.weight;const cls=d<0?'diff-down':d>0?'diff-up':'diff-same';dH=`<span class="weight-entry-diff ${cls}">${d>0?'+':''}${d.toFixed(1)}</span>`;}const[y,m,d]=w.date.split('-');html+=`<div class="weight-entry"><span class="weight-entry-date">${d} ${MONTHS_FULL[parseInt(m)-1]} ${y}</span><span class="weight-entry-val">${w.weight} kg</span>${dH}</div>`;});
+  histEl.innerHTML=html;
+}
+function drawChart(){
+  const canvas=document.getElementById('weightChart'),ctx=canvas.getContext('2d'),weights=state.weights;
+  canvas.width=(canvas.offsetWidth||300)*(window.devicePixelRatio||1);canvas.height=160*(window.devicePixelRatio||1);ctx.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+  const W=canvas.offsetWidth||300,H=160;ctx.clearRect(0,0,W,H);
+  if(weights.length<2){ctx.fillStyle='#999';ctx.font='11px Syne';ctx.textAlign='center';ctx.fillText('Necesitas 2+ registros',W/2,H/2);return;}
+  const vals=weights.map(w=>w.weight),goal=state.weightGoal;
+  const allVals=goal?[...vals,goal]:vals;
+  const min=Math.min(...allVals)-1,max=Math.max(...allVals)+1;
+  const pad={t:16,r:16,b:26,l:36},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const px=i=>pad.l+(i/(weights.length-1))*cW,py=v=>pad.t+(1-(v-min)/(max-min))*cH;
+  ctx.strokeStyle='#eee';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(i/4)*cH;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#aaa';ctx.font='9px Syne';ctx.textAlign='right';ctx.fillText((max-(i/4)*(max-min)).toFixed(0),pad.l-4,y+3);}
+  if(goal){const gy=py(goal);ctx.setLineDash([4,4]);ctx.strokeStyle='#bbb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(W-pad.r,gy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#888';ctx.font='9px Syne';ctx.textAlign='left';ctx.fillText('OBJ '+goal+'kg',pad.l+2,gy-3);}
+  const grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);grad.addColorStop(0,'rgba(0,0,0,0.08)');grad.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.moveTo(px(0),py(vals[0]));for(let i=1;i<weights.length;i++)ctx.lineTo(px(i),py(vals[i]));ctx.lineTo(px(weights.length-1),H-pad.b);ctx.lineTo(px(0),H-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.moveTo(px(0),py(vals[0]));for(let i=1;i<weights.length;i++)ctx.lineTo(px(i),py(vals[i]));ctx.strokeStyle='#111';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  weights.forEach((w,i)=>{ctx.beginPath();ctx.arc(px(i),py(w.weight),4,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill();ctx.strokeStyle='#f5f5f5';ctx.lineWidth=2;ctx.stroke();});
+}
+
+// ── UI ──
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='resumen')renderSummary();
+  if(name==='habitos'){renderHabits();updateCalLabel('habitos',selectedDateKey);}
+  if(name==='entreno')renderTraining();
+  if(name==='agenda')loadAgenda();
+  if(name==='peso')renderWeights();
+  if(name==='stats')renderStats();
+}
+
+
+
+let archivedVisible=false;
+function toggleArchivedView(){
+  archivedVisible=!archivedVisible;
+  document.getElementById('archivedList').style.display=archivedVisible?'block':'none';
+  document.getElementById('archivedToggleBtn').textContent=archivedVisible?'OCULTAR':'VER';
+  if(archivedVisible)renderArchivedHabits();
+}
+function renderArchivedHabits(){
+  const archived=(state.customHabits||[]).filter(h=>h.archived);
+  const el=document.getElementById('archivedList');
+  if(!el)return;
+  if(!archived.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0;text-align:center">Sin habitos archivados</div>';return;}
+  el.innerHTML=archived.map(h=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-radius:10px;margin-bottom:6px;border:1px solid var(--border);opacity:0.6">
+      <span style="font-size:18px">${h.icon}</span>
+      <span style="font-size:13px;font-weight:600;flex:1">${h.name}</span>
+      <button onclick="unarchiveHabit('${h.id}')" style="font-size:9px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted);font-family:'Syne',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase">RESTAURAR</button>
+    </div>`).join('');
+}
+function unarchiveHabit(id){
+  const idx=(state.customHabits||[]).findIndex(h=>h.id===id);
+  if(idx>=0){state.customHabits[idx].archived=false;}
+  saveState();renderHabits();renderArchivedHabits();showToast('Habito restaurado');
+}
+
+function archiveCurrentHabit(){
+  if(!selectedHabit)return;
+  if(!state.customHabits)state.customHabits=[...DEFAULT_HABITS];
+  const idx=state.customHabits.findIndex(h=>h.id===selectedHabit.id);
+  if(idx>=0)state.customHabits[idx].archived=true;
+  saveState();closeModal('modal');renderHabits();renderSummary();showToast('Habito archivado');
+}
+
+function deleteCurrentHabit(){
+  if(!selectedHabit)return;
+  // confirmed via button
+  if(!state.customHabits)state.customHabits=[...DEFAULT_HABITS];
+  state.customHabits=state.customHabits.filter(h=>h.id!==selectedHabit.id);
+  // Remove from streak keys too
+  if(state.streakKeys)state.streakKeys=state.streakKeys.filter(k=>k!==selectedHabit.id);
+  saveState();closeModal('modal');renderHabits();renderSummary();showToast('Habito eliminado');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('show');selectedHabit=null;if(id==='editTrainingModal')editingTraining=null;}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function initDate(){const d=new Date();document.getElementById('dateDay').textContent=d.getDate();document.getElementById('dateMonth').textContent=`${DAYS_SHORT[d.getDay()]} ${MONTHS[d.getMonth()]}`;}
+
+['modal','cardioModal','gymModal','addHabitModal','streakConfigModal','editTrainingModal','editHabitModal','objModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id);});
+});
+
+
+
+// ── AGENDA TASKS ──
+function autoResize(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
+
+function getAgendaTasks(key,slot){
+  return (state.agenda[key]&&state.agenda[key]['tasks_'+slot])||[];
+}
+
+function renderTasks(key){
+  ['manana','tarde','noche'].forEach(slot=>{
+    const el=document.getElementById('tasks'+slot.charAt(0).toUpperCase()+slot.slice(1));
+    if(!el)return;
+    const tasks=getAgendaTasks(key,slot);
+    el.innerHTML=tasks.map((t,i)=>`
+      <div class="agenda-task-row">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${slot}',${i})"> ${t.done?'✓':''}</div>
+        <span class="task-text ${t.done?'done-text':''}">${t.text}</span>
+        <span class="task-del" onclick="deleteTask('${slot}',${i})">&#10005;</span>
+      </div>`).join('');
+  });
+}
+
+function addTask(slot,inputEl){
+  const val=inputEl.value.trim();if(!val)return;
+  const key=selectedDateKey;
+  if(!state.agenda[key])state.agenda[key]={};
+  const tkey='tasks_'+slot;
+  if(!state.agenda[key][tkey])state.agenda[key][tkey]=[];
+  state.agenda[key][tkey].push({text:val,done:false});
+  inputEl.value='';
+  saveState();renderTasks(key);updateAgendaPreview();
+}
+
+function toggleTask(slot,idx){
+  const key=selectedDateKey,tkey='tasks_'+slot;
+  if(!state.agenda[key]||!state.agenda[key][tkey])return;
+  state.agenda[key][tkey][idx].done=!state.agenda[key][tkey][idx].done;
+  saveState();renderTasks(key);
+}
+
+function deleteTask(slot,idx){
+  const key=selectedDateKey,tkey='tasks_'+slot;
+  if(!state.agenda[key]||!state.agenda[key][tkey])return;
+  state.agenda[key][tkey].splice(idx,1);
+  saveState();renderTasks(key);updateAgendaPreview();
+}
+
+function updateAgendaPreview(){
+  updatePreview('agendaMañana','previewManana');
+  updatePreview('agendaTarde','previewTarde');
+  updatePreview('agendaNoche','previewNoche');
+}
+
+// ── AGENDA SEARCH ──
+let agendaSearchOpen=false;
+function toggleAgendaSearch(){
+  agendaSearchOpen=!agendaSearchOpen;
+  const el=document.getElementById('agendaSearchBar');
+  if(el)el.style.display=agendaSearchOpen?'block':'none';
+  if(agendaSearchOpen)document.getElementById('agendaSearchInput').focus();
+  else{document.getElementById('agendaSearchInput').value='';renderAgendaSearch('');}
+}
+
+function renderAgendaSearch(query){
+  const resultsEl=document.getElementById('agendaSearchResults');
+  if(!resultsEl)return;
+  if(!query.trim()){resultsEl.innerHTML='';return;}
+  const q=query.toLowerCase();
+  const matches=[];
+  Object.keys(state.agenda).sort().reverse().forEach(key=>{
+    const day=state.agenda[key];
+    const fields=['mañana','tarde','noche'];
+    fields.forEach(f=>{
+      if(day[f]&&day[f].toLowerCase().includes(q)){
+        const d=keyToDate(key);
+        matches.push({key,label:`${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`,slot:f.charAt(0).toUpperCase()+f.slice(1),text:day[f]});
+      }
+    });
+    // Search tasks
+    ['manana','tarde','noche'].forEach(slot=>{
+      const tasks=(day['tasks_'+slot]||[]);
+      tasks.forEach(t=>{
+        if(t.text.toLowerCase().includes(q)){
+          const d=keyToDate(key);
+          matches.push({key,label:`${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS_FULL[d.getMonth()]}`,slot:slot.charAt(0).toUpperCase()+slot.slice(1),text:t.text+(t.done?' ✓':'')});
+        }
+      });
+    });
+  });
+  if(!matches.length){resultsEl.innerHTML='<div style="color:var(--muted);font-size:12px;padding:12px;text-align:center">Sin resultados</div>';return;}
+  resultsEl.innerHTML=matches.slice(0,20).map(m=>`
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer" onclick="goToAgendaDay('${m.key}')">
+      <div style="font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">${m.label} — ${m.slot}</div>
+      <div style="font-size:13px;color:var(--text)">${m.text.substring(0,60)}${m.text.length>60?'...':''}</div>
+    </div>`).join('');
+}
+
+function goToAgendaDay(key){
+  selectedDateKey=key;
+  document.getElementById('agendaSearchInput').value='';
+  document.getElementById('agendaSearchResults').innerHTML='';
+  agendaSearchOpen=false;
+  document.getElementById('agendaSearchBar').style.display='none';
+  loadAgenda();
+}
+
+// ── WEEK VIEW ──
+let agendaWeekView=false;
+function toggleWeekView(){
+  agendaWeekView=!agendaWeekView;
+  document.getElementById('agendaWeekEl').style.display=agendaWeekView?'block':'none';
+  document.getElementById('agendaDayEl').style.display=agendaWeekView?'none':'block';
+  document.getElementById('weekViewBtn').textContent=agendaWeekView?'DIA':'SEMANA';
+  if(agendaWeekView)renderWeekView();
+}
+
+function renderWeekView(){
+  const el=document.getElementById('agendaWeekEl');if(!el)return;
+  // Show current week Mon-Sun
+  const d=keyToDate(selectedDateKey);
+  const dow=d.getDay();
+  const monday=new Date(d);monday.setDate(d.getDate()-(dow===0?6:dow-1));
+  let html='';
+  for(let i=0;i<7;i++){
+    const day=new Date(monday);day.setDate(monday.getDate()+i);
+    const key=`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;
+    const agenda=state.agenda[key]||{};
+    const isToday=key===todayKey();
+    const isSelected=key===selectedDateKey;
+    const hasTasks=['manana','tarde','noche'].some(s=>(agenda['tasks_'+s]||[]).length>0);
+    const hasNotes=agenda.mañana||agenda.tarde||agenda.noche;
+    html+=`<div style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;background:${isSelected?'#f8fce0':isToday?'#f8f8f8':'transparent'}" onclick="selectWeekDay('${key}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'Black Ops One',sans-serif;font-size:13px;color:${isToday?'var(--logo-green)':'var(--text)'};letter-spacing:1px">${DAYS_FULL[day.getDay()].substring(0,3)} ${day.getDate()}</div>
+        ${hasNotes||hasTasks?'<div style="width:6px;height:6px;border-radius:50%;background:var(--logo-green)"></div>':''}
+      </div>
+      ${agenda.mañana?`<div style="font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${agenda.mañana.substring(0,40)}</div>`:''}
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+
+function selectWeekDay(key){
+  selectedDateKey=key;
+  agendaWeekView=false;
+  document.getElementById('agendaWeekEl').style.display='none';
+  document.getElementById('agendaDayEl').style.display='block';
+  document.getElementById('weekViewBtn').textContent='SEMANA';
+  loadAgenda();
+}
+
+// ── OBJECTIVES ──
+let editingObjId = null;
+
+function getObjectives(){ return state.objectives||[]; }
+
+function renderObjectives(){
+  const container=document.getElementById('objectivesContainer');
+  if(!container)return;
+  const objs=getObjectives();
+  const today=new Date();today.setHours(0,0,0,0);
+  let html='';
+  objs.forEach(obj=>{
+    const target=new Date(obj.date);target.setHours(0,0,0,0);
+    const diff=Math.ceil((target-today)/(1000*60*60*24));
+    const isPast=diff<0;
+    const objColor=isPast?'var(--danger)':diff<=7?'var(--danger)':diff<=30?'#cc8800':diff<=60?'#aaaa00':'var(--logo-green)';
+    const daysText=isPast?Math.abs(diff)+' pasados':diff===0?'HOY':diff;
+    // Time progress bar
+    const created=new Date(obj.createdAt||obj.date);
+    const target2=new Date(obj.date);
+    const totalDuration=target2-created;
+    const elapsed=new Date()-created;
+    const timePct=Math.min(100,Math.max(0,Math.round((elapsed/totalDuration)*100)));
+    html+=`<div class="obj-card" onclick="openEditObjective('${obj.id}')">
+      <div class="obj-left" style="min-width:0;flex:1">
+        <div class="obj-name">${obj.emoji||'🎯'} ${obj.name}</div>
+        <div class="obj-date">${formatObjDate(obj.date)}</div>
+        <div style="margin-top:8px;background:var(--border);border-radius:3px;height:3px;overflow:hidden">
+          <div style="height:100%;background:${isPast?'var(--danger)':'var(--logo-green)'};width:${timePct}%;transition:width 0.3s"></div>
+        </div>
+        <div style="font-size:8px;color:var(--muted);margin-top:3px;letter-spacing:1px">${timePct}% del tiempo transcurrido</div>
+      </div>
+      <div class="obj-right">
+        <div class="obj-days" style="color:${objColor}">${daysText}</div>
+        <div class="obj-days-label">${isPast?'pasado':'dias'}</div>
+      </div>
+    </div>`;
+  });
+  html+=`<button class="add-obj-btn" onclick="openNewObjective()">+ AÑADIR OBJETIVO</button>`;
+  container.innerHTML=html;
+}
+
+function formatObjDate(dateStr){
+  const d=new Date(dateStr);
+  return `${d.getDate()} ${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function openNewObjective(){
+  editingObjId=null;
+  document.getElementById('objModalTitle').textContent='NUEVO OBJETIVO';
+  document.getElementById('objName').value='';
+  document.getElementById('objDate').value='';
+  document.getElementById('objEmoji').value='';
+  document.getElementById('objDeleteBtn').style.display='none';
+  document.getElementById('objModal').classList.add('show');
+}
+
+function openEditObjective(id){
+  const obj=getObjectives().find(o=>o.id===id);
+  if(!obj)return;
+  editingObjId=id;
+  document.getElementById('objModalTitle').textContent='EDITAR OBJETIVO';
+  document.getElementById('objName').value=obj.name;
+  document.getElementById('objDate').value=obj.date;
+  document.getElementById('objEmoji').value=obj.emoji||'';
+  document.getElementById('objDeleteBtn').style.display='block';
+  document.getElementById('objModal').classList.add('show');
+}
+
+function saveObjective(){
+  const name=document.getElementById('objName').value.trim();
+  const date=document.getElementById('objDate').value;
+  const emoji=document.getElementById('objEmoji').value.trim()||'🎯';
+  if(!name||!date){showToast('Rellena nombre y fecha');return;}
+  if(!state.objectives)state.objectives=[];
+  if(editingObjId){
+    const idx=state.objectives.findIndex(o=>o.id===editingObjId);
+    if(idx>=0){state.objectives[idx].name=name;state.objectives[idx].date=date;state.objectives[idx].emoji=emoji;}
+  } else {
+    state.objectives.push({id:'obj_'+Date.now(),name,date,emoji,createdAt:new Date().toISOString().split('T')[0]});
+  }
+  // Sort by date
+  state.objectives.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  saveState();closeModal('objModal');renderObjectives();renderSummary();
+  showToast(editingObjId?'Objetivo actualizado':'Objetivo añadido');
+}
+
+function deleteObjective(){
+  if(!editingObjId)return;
+  state.objectives=state.objectives.filter(o=>o.id!==editingObjId);
+  saveState();closeModal('objModal');renderObjectives();renderSummary();
+  showToast('Objetivo eliminado');
+}
+
+
+async function init(){
+  const now=new Date();
+  calYear=calYearAgenda=calYearPeso=now.getFullYear();
+  calMonth=calMonthAgenda=calMonthPeso=now.getMonth();
+  selectedDateKey=todayKey();
+  initDate();await loadState();
+  // Add default objective if none
+  if(!state.objectives||state.objectives.length===0){
+    state.objectives=[{id:'obj_default',name:'Pruebas Militares',date:'2026-10-01',emoji:'🪖'}];
+    saveState();
+  }
+  renderSummary();
+}
+init();
+</script>
+</body>
+</html>
